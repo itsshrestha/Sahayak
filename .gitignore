@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Build
+dist/
+build/
+coverage/
+
+# Logs / OS
+*.log
+.DS_Store
+uploads/
+
+# Prisma
+server/prisma/migrations/**/migration_lock.toml

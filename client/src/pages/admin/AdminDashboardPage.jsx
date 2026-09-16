@@ -1,0 +1,183 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Users,
+  Briefcase,
+  BadgeCheck,
+  Calendar,
+  TrendingUp,
+  CheckCircle,
+  AlertCircle,
+  RefreshCw,
+  Eye,
+  ShieldAlert,
+} from 'lucide-react';
+import { getAdminDashboard } from '../../api/dashboardApi';
+import { formatPrice } from '../../utils/format';
+
+export default function AdminDashboardPage() {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    fetchDashboard();
+  }, []);
+
+  async function fetchDashboard() {
+    setLoading(true);
+    setError('');
+    try {
+      const stats = await getAdminDashboard();
+      setData(stats);
+    } catch (err) {
+      setError(err.response?.data?.message || err.message || 'Failed to load admin analytics.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-20 text-center">
+        <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+      </div>
+    );
+  }
+
+  const summary = data?.summary || {};
+  const recentBookings = data?.recentBookings || [];
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-8 space-y-8">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-ink sm:text-3xl flex items-center gap-2">
+            <ShieldAlert className="h-6 w-6 text-brand" /> Admin Platform Dashboard
+          </h1>
+          <p className="text-sm text-muted mt-1">
+            System overview of registered users, provider verification queues, and marketplace volume.
+          </p>
+        </div>
+
+        <button
+          onClick={fetchDashboard}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-semibold text-muted hover:text-ink hover:bg-surface transition-colors self-start sm:self-auto"
+        >
+          <RefreshCw className="h-3.5 w-3.5" /> Refresh Analytics
+        </button>
+      </div>
+
+      {error && (
+        <div className="flex items-center gap-3 rounded-lg bg-red-50 p-4 text-red-800 border border-red-200 text-sm font-medium">
+          <AlertCircle className="h-5 w-5 text-red-500 shrink-0" />
+          {error}
+        </div>
+      )}
+
+      {/* Metrics Grid */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-2">
+          <div className="flex items-center justify-between text-muted">
+            <span className="text-xs font-semibold uppercase tracking-wider">Total Users</span>
+            <Users className="h-4 w-4 text-brand" />
+          </div>
+          <p className="text-2xl font-extrabold text-ink">{summary.totalUsers || 0}</p>
+          <p className="text-xs text-muted">
+            {summary.totalCustomers || 0} Customers · {summary.totalProviders || 0} Providers
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-2">
+          <div className="flex items-center justify-between text-muted">
+            <span className="text-xs font-semibold uppercase tracking-wider">Total Bookings</span>
+            <Calendar className="h-4 w-4 text-blue-500" />
+          </div>
+          <p className="text-2xl font-extrabold text-ink">{summary.totalBookings || 0}</p>
+          <p className="text-xs text-muted">{summary.completedBookings || 0} completed</p>
+        </div>
+
+        <div className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-2">
+          <div className="flex items-center justify-between text-muted">
+            <span className="text-xs font-semibold uppercase tracking-wider">Gross Volume</span>
+            <TrendingUp className="h-4 w-4 text-emerald-600" />
+          </div>
+          <p className="text-2xl font-extrabold text-brand">{formatPrice(summary.totalVolume || 0)}</p>
+          <p className="text-xs text-muted">Marketplace volume</p>
+        </div>
+
+        <div className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-2">
+          <div className="flex items-center justify-between text-muted">
+            <span className="text-xs font-semibold uppercase tracking-wider">Pending Verifications</span>
+            <BadgeCheck className="h-4 w-4 text-amber-500" />
+          </div>
+          <p className="text-2xl font-extrabold text-ink">{summary.pendingVerifications || 0}</p>
+          <p className="text-xs text-muted">Awaiting admin review</p>
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-3">
+        <h2 className="text-sm font-bold text-ink uppercase tracking-wider">Admin Management Quick Shortcuts</h2>
+        <div className="flex flex-wrap gap-3">
+          <Link
+            to="/admin/verifications"
+            className="rounded-lg bg-brand px-4 py-2 text-xs font-semibold text-white hover:bg-brand/90 transition-colors"
+          >
+            Review Provider Verifications ({summary.pendingVerifications || 0})
+          </Link>
+          <Link
+            to="/admin/users"
+            className="rounded-lg border border-border px-4 py-2 text-xs font-semibold text-ink hover:bg-surface transition-colors"
+          >
+            Manage Users
+          </Link>
+          <Link
+            to="/providers"
+            className="rounded-lg border border-border px-4 py-2 text-xs font-semibold text-ink hover:bg-surface transition-colors"
+          >
+            Browse Marketplace Providers
+          </Link>
+          <Link
+            to="/bookings"
+            className="rounded-lg border border-border px-4 py-2 text-xs font-semibold text-ink hover:bg-surface transition-colors"
+          >
+            Platform Bookings Queue
+          </Link>
+        </div>
+      </div>
+
+
+      {/* Platform Recent Activity Feed */}
+      <div className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-4">
+        <div className="flex items-center justify-between border-b border-border pb-3">
+          <h2 className="text-base font-bold text-ink">Recent Platform Transactions</h2>
+        </div>
+
+        {recentBookings.length === 0 ? (
+          <p className="text-sm text-muted py-6 text-center">No platform transactions recorded yet.</p>
+        ) : (
+          <div className="divide-y divide-border">
+            {recentBookings.map((b) => (
+              <div key={b.id} className="py-3 flex items-center justify-between gap-4 text-sm">
+                <div>
+                  <p className="font-semibold text-ink">{b.service?.name}</p>
+                  <p className="text-xs text-muted">
+                    Customer: <span className="font-medium text-ink">{b.customer?.name}</span> → Provider:{' '}
+                    <span className="font-medium text-ink">{b.provider?.businessName}</span>
+                  </p>
+                </div>
+                <div className="flex items-center gap-3 shrink-0">
+                  <span className="font-bold text-ink">{formatPrice(b.price)}</span>
+                  <span className="text-xs px-2 py-0.5 rounded-md border border-border bg-surface text-ink font-medium">
+                    {b.status}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
