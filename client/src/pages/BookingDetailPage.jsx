@@ -93,8 +93,11 @@ export default function BookingDetailPage() {
     return (
       <div className="mx-auto max-w-4xl px-4 py-16 text-center">
         <p className="text-red-600 mb-4">{error || 'Booking not found.'}</p>
-        <Link to="/bookings" className="text-brand hover:underline font-medium">
-          ← Return to My Bookings
+        <Link
+          to={user?.role === 'PROVIDER' ? '/provider/bookings' : user?.role === 'ADMIN' ? '/admin/bookings' : '/bookings'}
+          className="text-brand hover:underline font-medium"
+        >
+          ← Return to Bookings List
         </Link>
       </div>
     );
@@ -112,7 +115,7 @@ export default function BookingDetailPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
       <Link
-        to="/bookings"
+        to={user?.role === 'PROVIDER' ? '/provider/bookings' : user?.role === 'ADMIN' ? '/admin/bookings' : '/bookings'}
         className="inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-ink mb-6"
       >
         <ArrowLeft className="h-4 w-4" /> Back to Bookings List

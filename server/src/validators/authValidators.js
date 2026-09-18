@@ -17,6 +17,12 @@ export const registerSchema = z.object({
     .or(z.literal(''))
     .transform((v) => (v === '' ? undefined : v)),
   role: z.enum(['CUSTOMER', 'PROVIDER']).default('CUSTOMER'),
+  businessName: z.string().trim().max(150).optional(),
+  province: z.string().trim().max(100).optional(),
+  city: z.string().trim().max(100).optional(),
+  area: z.string().trim().max(100).optional(),
+  description: z.string().trim().max(1000).optional(),
+  yearsOfExperience: z.coerce.number().int().min(0).max(60).optional(),
 });
 
 export const loginSchema = z.object({

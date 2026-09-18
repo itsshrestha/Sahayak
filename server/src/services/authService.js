@@ -35,15 +35,36 @@ export async function registerUser(input) {
 
   const passwordHash = await hashPassword(input.password);
 
-  const user = await prisma.user.create({
-    data: {
-      email,
-      passwordHash,
-      fullName: input.fullName.trim(),
-      phone: input.phone || null,
-      role,
-    },
-    select: PUBLIC_USER_FIELDS,
+  const user = await prisma.$transaction(async (tx) => {
+    const createdUser = await tx.user.create({
+      data: {
+        email,
+        passwordHash,
+        fullName: input.fullName.trim(),
+        phone: input.phone || null,
+        role,
+      },
+      select: PUBLIC_USER_FIELDS,
+    });
+
+    if (role === 'PROVIDER') {
+      await tx.providerProfile.create({
+        data: {
+          userId: createdUser.id,
+          businessName: input.businessName?.trim() || `${input.fullName.trim()}'s Services`,
+          phone: input.phone || '9800000000',
+          email: email,
+          province: input.province?.trim() || 'Bagmati',
+          city: input.city?.trim() || 'Kathmandu',
+          area: input.area?.trim() || null,
+          description: input.description?.trim() || 'Professional service provider on StuHelper.',
+          yearsOfExperience: input.yearsOfExperience ? Number(input.yearsOfExperience) : 1,
+          verificationStatus: 'PENDING',
+        },
+      });
+    }
+
+    return createdUser;
   });
 
   await sendEmail({

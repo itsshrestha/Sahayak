@@ -3,7 +3,7 @@ import { useAuth } from '../contexts/AuthContext';
 
 function homeForRole(role) {
   if (role === 'PROVIDER') return '/provider/dashboard';
-  if (role === 'ADMIN') return '/admin';
+  if (role === 'ADMIN') return '/admin/dashboard';
   return '/dashboard';
 }
 

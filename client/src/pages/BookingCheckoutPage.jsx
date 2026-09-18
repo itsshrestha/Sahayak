@@ -100,7 +100,7 @@ export default function BookingCheckoutPage() {
     return (
       <div className="mx-auto max-w-4xl px-4 py-16 text-center">
         <p className="text-red-600 mb-4">{error}</p>
-        <Link to="/marketplace" className="text-brand hover:underline font-medium">
+        <Link to="/services" className="text-brand hover:underline font-medium">
           ← Return to Marketplace
         </Link>
       </div>

@@ -1,20 +1,48 @@
 import { useEffect, useState, useRef } from 'react';
-import { Bell, Check, CheckCheck, MessageSquare, Calendar, AlertCircle } from 'lucide-react';
+import { Bell, CheckCheck } from 'lucide-react';
 import { getNotifications, markNotificationAsRead } from '../api/notificationApi';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 
 export default function NotificationDropdown() {
   const [open, setOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
-  const [loading, setLoading] = useState(false);
   const dropdownRef = useRef(null);
+  const pollTimeoutRef = useRef(null);
+  const requestInFlightRef = useRef(false);
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const rolePrefix = user?.role === 'PROVIDER' ? '/provider' : user?.role === 'ADMIN' ? '/admin' : '';
 
   useEffect(() => {
-    fetchNotifications();
-    const interval = setInterval(fetchNotifications, 10000); // refresh every 10s
-    return () => clearInterval(interval);
+    let disposed = false;
+
+    async function pollNotifications() {
+      if (disposed || requestInFlightRef.current) return;
+
+      requestInFlightRef.current = true;
+      try {
+        const res = await getNotifications({ limit: 10 });
+        if (disposed) return;
+        setNotifications(res.data || []);
+        setUnreadCount(res.unreadCount || 0);
+        pollTimeoutRef.current = setTimeout(pollNotifications, 10000);
+      } catch (err) {
+        // Stop polling when the API rate-limits this client.
+        if (err.response?.status !== 429 && !disposed) {
+          pollTimeoutRef.current = setTimeout(pollNotifications, 30000);
+        }
+      } finally {
+        requestInFlightRef.current = false;
+      }
+    }
+
+    pollNotifications();
+    return () => {
+      disposed = true;
+      clearTimeout(pollTimeoutRef.current);
+    };
   }, []);
 
   useEffect(() => {
@@ -27,22 +55,11 @@ export default function NotificationDropdown() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  async function fetchNotifications() {
-    try {
-      const res = await getNotifications({ limit: 10 });
-      setNotifications(res.data || []);
-      setUnreadCount(res.unreadCount || 0);
-    } catch (err) {
-      // silent catch for header polling
-    }
-  }
-
   async function handleMarkRead(id, e) {
     if (e) e.stopPropagation();
     try {
       await markNotificationAsRead(id);
-      fetchNotifications();
-    } catch (err) {
+    } catch {
       // handle error
     }
   }
@@ -52,11 +69,11 @@ export default function NotificationDropdown() {
     setOpen(false);
 
     if (notif.type === 'NEW_MESSAGE') {
-      navigate(`/messages`);
+      navigate(`${rolePrefix}/messages`);
     } else if (notif.relatedEntityId) {
-      navigate(`/bookings/${notif.relatedEntityId}`);
+      navigate(`${rolePrefix}/bookings/${notif.relatedEntityId}`);
     } else {
-      navigate(`/bookings`);
+      navigate(`${rolePrefix}/bookings`);
     }
   }
 

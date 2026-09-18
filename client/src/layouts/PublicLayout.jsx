@@ -28,10 +28,10 @@ export default function PublicLayout() {
       <NavLink to="/provider/dashboard" className={linkClass} onClick={() => setMobileOpen(false)}>
         Dashboard
       </NavLink>
-      <NavLink to="/bookings" className={linkClass} onClick={() => setMobileOpen(false)}>
+      <NavLink to="/provider/bookings" className={linkClass} onClick={() => setMobileOpen(false)}>
         Bookings
       </NavLink>
-      <NavLink to="/messages" className={linkClass} onClick={() => setMobileOpen(false)}>
+      <NavLink to="/provider/messages" className={linkClass} onClick={() => setMobileOpen(false)}>
         Messages
       </NavLink>
       <NavLink to="/provider/availability" className={linkClass} onClick={() => setMobileOpen(false)}>
@@ -68,7 +68,7 @@ export default function PublicLayout() {
       <NavLink to="/admin/verifications" className={linkClass} onClick={() => setMobileOpen(false)}>
         Verifications
       </NavLink>
-      <NavLink to="/messages" className={linkClass} onClick={() => setMobileOpen(false)}>
+      <NavLink to="/admin/messages" className={linkClass} onClick={() => setMobileOpen(false)}>
         Messages
       </NavLink>
     </>
@@ -139,8 +139,8 @@ export default function PublicLayout() {
                   {user.role === 'PROVIDER' && (
                     <>
                       <NavLink to="/provider/dashboard" className={mobileLinkClass} onClick={() => setMobileOpen(false)}><LayoutDashboard className="h-4 w-4" /> Dashboard</NavLink>
-                      <NavLink to="/bookings" className={mobileLinkClass} onClick={() => setMobileOpen(false)}><CalendarDays className="h-4 w-4" /> Bookings</NavLink>
-                      <NavLink to="/messages" className={mobileLinkClass} onClick={() => setMobileOpen(false)}><MessageSquare className="h-4 w-4" /> Messages</NavLink>
+                      <NavLink to="/provider/bookings" className={mobileLinkClass} onClick={() => setMobileOpen(false)}><CalendarDays className="h-4 w-4" /> Bookings</NavLink>
+                      <NavLink to="/provider/messages" className={mobileLinkClass} onClick={() => setMobileOpen(false)}><MessageSquare className="h-4 w-4" /> Messages</NavLink>
                       <NavLink to="/provider/availability" className={mobileLinkClass} onClick={() => setMobileOpen(false)}><Clock className="h-4 w-4" /> Availability</NavLink>
                       <NavLink to="/provider/services" className={mobileLinkClass} onClick={() => setMobileOpen(false)}><Wrench className="h-4 w-4" /> My Services</NavLink>
                       <NavLink to="/provider/verification" className={mobileLinkClass} onClick={() => setMobileOpen(false)}><Shield className="h-4 w-4" /> Verification</NavLink>

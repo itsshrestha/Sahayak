@@ -158,7 +158,7 @@ export default function BookingsPage() {
               : `No bookings matching status "${activeTab}".`
           }
           actionLabel={!isProvider ? 'Find Services & Book' : undefined}
-          onAction={!isProvider ? () => window.location.href = '/marketplace' : undefined}
+          onAction={!isProvider ? () => window.location.href = '/services' : undefined}
         />
       ) : (
         <div className="space-y-4">
@@ -222,7 +222,7 @@ export default function BookingsPage() {
 
                   <div className="flex items-center gap-2">
                     <Link
-                      to={`/bookings/${booking.id}`}
+                      to={isProvider ? `/provider/bookings/${booking.id}` : user?.role === 'ADMIN' ? `/admin/bookings/${booking.id}` : `/bookings/${booking.id}`}
                       className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-ink hover:bg-surface transition-colors"
                     >
                       <Eye className="h-3.5 w-3.5" /> Details

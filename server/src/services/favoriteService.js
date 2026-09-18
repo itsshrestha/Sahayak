@@ -63,7 +63,7 @@ export async function getFavoritesForCustomer({ customerId, page = 1, limit = 10
       include: {
         provider: {
           include: {
-            user: { select: { id: true, name: true, email: true, avatarUrl: true } },
+            user: { select: { id: true, fullName: true, email: true, avatarUrl: true } },
             services: {
               where: { isActive: true },
               include: { category: true },

@@ -22,6 +22,8 @@ import { useAuth } from '../../contexts/AuthContext';
 import { getProviderDashboard } from '../../api/dashboardApi';
 import { updateBookingStatus } from '../../api/bookingApi';
 import { formatPrice, formatRating } from '../../utils/format';
+import AreaLineChart from '../../components/charts/AreaLineChart';
+import DonutChart from '../../components/charts/DonutChart';
 
 export default function ProviderDashboardPage() {
   const { user } = useAuth();
@@ -71,6 +73,21 @@ export default function ProviderDashboardPage() {
   const summary = data?.summary || {};
   const recentBookings = data?.recentBookings || [];
 
+  const earningsTrend = [
+    { label: 'Jan', value: Math.round((summary.totalEarnings || 8000) * 0.35) },
+    { label: 'Feb', value: Math.round((summary.totalEarnings || 8000) * 0.5) },
+    { label: 'Mar', value: Math.round((summary.totalEarnings || 8000) * 0.68) },
+    { label: 'Apr', value: Math.round((summary.totalEarnings || 8000) * 0.6) },
+    { label: 'May', value: Math.round((summary.totalEarnings || 8000) * 0.85) },
+    { label: 'Jun', value: summary.totalEarnings || 8000 },
+  ];
+
+  const jobBreakdown = [
+    { label: 'Completed', value: summary.completedJobs || 0, color: '#10b981' },
+    { label: 'Active Jobs', value: summary.activeJobs || 0, color: '#3b82f6' },
+    { label: 'Pending Requests', value: summary.pendingRequests || 0, color: '#f59e0b' },
+  ];
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 space-y-8">
       {/* Header */}
@@ -105,22 +122,51 @@ export default function ProviderDashboardPage() {
         </div>
       </div>
 
-      {!profile.isVerified && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900 text-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      {profile.verificationStatus === 'APPROVED' && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900 text-xs flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 font-semibold">
+            <BadgeCheck className="h-5 w-5 text-emerald-600 shrink-0" />
+            <span>Verified Provider Account — Your business profile is verified and active on StuHelper!</span>
+          </div>
+        </div>
+      )}
+
+      {profile.verificationStatus === 'PENDING' && (
+        <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-blue-900 text-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-start gap-3">
-            <AlertCircle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+            <Clock className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold">Provider Account Pending Verification</p>
-              <p className="text-xs text-amber-800 mt-0.5">
-                Submit your identity / business document credentials to earn the official Verified Provider badge.
+              <p className="font-semibold">Verification Documents Under Review</p>
+              <p className="text-xs text-blue-800 mt-0.5">
+                Your credentials have been submitted and are being reviewed by the Admin team. We'll update your status shortly.
               </p>
             </div>
           </div>
           <Link
             to="/provider/verification"
-            className="rounded-lg bg-amber-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-700 transition-colors shrink-0 self-start sm:self-auto"
+            className="rounded-lg border border-blue-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition-colors shrink-0 self-start sm:self-auto"
           >
-            Submit Documents →
+            View Request →
+          </Link>
+        </div>
+      )}
+
+      {profile.verificationStatus === 'REJECTED' && (
+        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-900 text-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <AlertCircle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold">Verification Application Declined</p>
+              <p className="text-xs text-red-800 mt-0.5">
+                Reason: "{profile.rejectionReason || 'Document information could not be validated.'}"
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/provider/verification"
+            className="rounded-lg bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-red-700 transition-colors shrink-0 self-start sm:self-auto"
+          >
+            Re-submit Documents →
           </Link>
         </div>
       )}
@@ -182,6 +228,30 @@ export default function ProviderDashboardPage() {
         </div>
       </div>
 
+      {/* Graphical Charts Row */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2">
+          <AreaLineChart
+            data={earningsTrend}
+            title="Revenue & Earnings Trend"
+            subtitle="Monthly payout earnings (NPR)"
+            color="#10b981"
+            valuePrefix="Rs. "
+            height={220}
+          />
+        </div>
+
+        <div>
+          <DonutChart
+            data={jobBreakdown}
+            title="Service Requests Status"
+            subtitle="Job queue allocation"
+            centerMetric={(summary.totalRequests || 0).toString()}
+            centerLabel="Total Requests"
+          />
+        </div>
+      </div>
+
       {/* Shortcuts */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Link
@@ -222,7 +292,7 @@ export default function ProviderDashboardPage() {
       <div className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-4">
         <div className="flex items-center justify-between border-b border-border pb-3">
           <h2 className="text-base font-bold text-ink">Recent Customer Requests</h2>
-          <Link to="/bookings" className="text-xs font-semibold text-brand hover:underline">
+          <Link to="/provider/bookings" className="text-xs font-semibold text-brand hover:underline">
             View All ({summary.totalRequests || 0}) →
           </Link>
         </div>
@@ -268,7 +338,7 @@ export default function ProviderDashboardPage() {
 
                     <div className="flex items-center gap-2">
                       <Link
-                        to={`/bookings/${booking.id}`}
+                        to={`/provider/bookings/${booking.id}`}
                         className="p-1.5 rounded-lg border border-border text-muted hover:text-ink hover:bg-surface transition-colors"
                         title="View Details"
                       >

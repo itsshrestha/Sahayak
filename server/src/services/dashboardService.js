@@ -37,7 +37,7 @@ export async function getCustomerDashboardStats(userId) {
             businessName: true,
             phone: true,
             city: true,
-            user: { select: { name: true, avatarUrl: true } },
+            user: { select: { fullName: true, avatarUrl: true } },
           },
         },
       },
@@ -99,7 +99,7 @@ export async function getProviderDashboardStats(userId) {
       orderBy: { createdAt: 'desc' },
       include: {
         service: { select: { name: true } },
-        customer: { select: { id: true, name: true, email: true, phone: true, avatarUrl: true } },
+        customer: { select: { id: true, fullName: true, email: true, phone: true, avatarUrl: true } },
       },
     }),
   ]);
@@ -112,9 +112,11 @@ export async function getProviderDashboardStats(userId) {
     profile: {
       id: provider.id,
       businessName: provider.businessName,
-      isVerified: provider.isVerified,
-      rating: provider.rating,
-      totalReviews: provider.totalReviews,
+      isVerified: provider.verificationStatus === 'APPROVED',
+      verificationStatus: provider.verificationStatus,
+      rejectionReason: provider.rejectionReason,
+      rating: provider.averageRating,
+      totalReviews: provider.reviewCount,
       city: provider.city,
     },
     summary: {
