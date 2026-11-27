@@ -5,8 +5,20 @@ import { getProviders } from '../api/providerApi';
 import ProviderCard from '../components/ProviderCard';
 import SkeletonGrid from '../components/SkeletonGrid';
 import {
-  Search, Zap, Shield, Star, BadgeCheck, ChevronRight,
-  Wrench, Plug, Paintbrush, Camera, GraduationCap, Car
+  Search,
+  Shield,
+  Star,
+  BadgeCheck,
+  ChevronRight,
+  MapPin,
+  Clock,
+  Wrench,
+  Plug,
+  Paintbrush,
+  Camera,
+  GraduationCap,
+  Car,
+  ArrowRight,
 } from 'lucide-react';
 
 const POPULAR_ICONS = {
@@ -18,18 +30,14 @@ const POPULAR_ICONS = {
   Mechanic: Car,
 };
 
-const STATS = [
-  { value: '500+', label: 'Verified Providers' },
-  { value: '10K+', label: 'Jobs Completed' },
-  { value: '4.8★', label: 'Average Rating' },
-  { value: '17', label: 'Service Categories' },
-];
+const PREVIEW_SLOTS = ['09:30 AM', '11:00 AM', '02:00 PM', '04:30 PM'];
 
 export default function HomePage() {
   const [categories, setCategories] = useState([]);
   const [featured, setFeatured] = useState([]);
   const [loadingFeatured, setLoadingFeatured] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedPreviewSlot, setSelectedPreviewSlot] = useState('11:00 AM');
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -46,6 +54,13 @@ export default function HomePage() {
   const popular = categories.filter((c) => Object.keys(POPULAR_ICONS).includes(c.name));
   const displayedCategories = popular.length ? popular : categories.slice(0, 6);
 
+  const groundingFacts = [
+    { value: String(categories.length || 17), label: 'Service categories' },
+    { value: '10', label: 'Cities covered' },
+    { value: 'Rs. 0', label: 'Platform booking fee' },
+    { value: '4-step', label: 'Live status tracking' },
+  ];
+
   function handleSearch(e) {
     e.preventDefault();
     const qs = searchQuery.trim();
@@ -59,89 +74,179 @@ export default function HomePage() {
   return (
     <div>
       {/* ─── Hero ──────────────────────────────────────────────────────── */}
-      <section className="gradient-hero relative overflow-hidden">
-        {/* Decorative circles */}
-        <div className="pointer-events-none absolute -top-20 -right-20 h-80 w-80 rounded-full bg-white/5 blur-3xl" />
-        <div className="pointer-events-none absolute top-1/2 -left-16 h-60 w-60 rounded-full bg-teal-300/10 blur-3xl" />
+      <section className="bg-canvas pt-12 pb-16 lg:pt-20 lg:pb-24">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
+            {/* Left: headline & search */}
+            <div className="lg:col-span-6">
+              <p className="font-mono text-xs text-muted">
+                Kathmandu · Pokhara · Lalitpur · Bhaktapur
+              </p>
 
-        <div className="relative mx-auto max-w-6xl px-4 py-20 sm:py-28">
-          <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-teal-200 ring-1 ring-white/20 mb-6">
-              <Zap className="h-3.5 w-3.5" />
-              Nepal's local service marketplace
-            </span>
+              <h1 className="mt-4 font-display text-4xl font-normal leading-[1.06] tracking-[-0.02em] text-ink sm:text-5xl lg:text-[56px]">
+                Find verified local professionals across Nepal
+              </h1>
 
-            <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl leading-tight">
-              Find trusted local
-              <br />
-              <span className="text-teal-300">professionals</span> near you.
-            </h1>
-            <p className="mt-5 max-w-xl text-base text-teal-100/80 leading-relaxed">
-              Book electricians, plumbers, tutors, photographers and more — all verified,
-              rated, and ready for your schedule.
-            </p>
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-secondary sm:text-lg">
+                Compare electricians, plumbers, tutors, and technicians with transparent NPR
+                rates and real-time slot availability.
+              </p>
 
-            {/* Search */}
-            <form onSubmit={handleSearch} className="mt-8 flex max-w-xl gap-2">
-              <div className="relative flex-1">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search electrician, cleaner, tutor…"
-                  className="w-full rounded-xl bg-white py-3 pl-10 pr-4 text-sm text-ink shadow-sm focus:outline-none focus:ring-2 focus:ring-brand"
-                />
+              {/* Search */}
+              <form onSubmit={handleSearch} className="mt-8 flex max-w-lg flex-col gap-2 sm:flex-row">
+                <div className="relative flex-1">
+                  <Search
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+                    strokeWidth={1.5}
+                  />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search electrician, plumber, tutor"
+                    className="h-11 w-full rounded-lg border border-border-strong bg-card pl-10 pr-4 text-sm text-ink placeholder:text-muted focus:border-brand focus:outline-none"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="h-11 rounded-lg bg-brand px-5 text-sm font-medium text-[#fdfbf7] hover:bg-brand-dark transition-colors duration-150 active:scale-[0.98]"
+                >
+                  Search
+                </button>
+              </form>
+
+              {/* Trust signals */}
+              <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+                {['No booking fees', 'Document-verified pros', 'Direct slot confirmation'].map(
+                  (item) => (
+                    <span
+                      key={item}
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-secondary"
+                    >
+                      <BadgeCheck className="h-4 w-4 text-brand shrink-0" strokeWidth={1.5} />
+                      {item}
+                    </span>
+                  )
+                )}
               </div>
-              <button
-                type="submit"
-                className="rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-brand-dark transition-colors"
-              >
-                Search
-              </button>
-            </form>
+            </div>
 
-            {/* Trust signals */}
-            <div className="mt-6 flex flex-wrap gap-4">
-              {['No booking fees', 'Verified providers', 'Instant availability'].map((t) => (
-                <span key={t} className="inline-flex items-center gap-1.5 text-xs text-teal-200">
-                  <BadgeCheck className="h-3.5 w-3.5 text-teal-400" />
-                  {t}
-                </span>
-              ))}
+            {/* Right: Moment — live booking ledger preview */}
+            <div className="lg:col-span-6">
+              <div className="rounded-2xl border border-border-strong bg-card p-5 sm:p-6 card-rest">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-3 min-w-0">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-surface font-mono text-xs font-medium text-ink">
+                      RE
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-sm font-semibold text-ink truncate">
+                          Rajesh Electricals
+                        </p>
+                        <span className="inline-flex items-center gap-1 rounded-md border border-brand/25 bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand-dark">
+                          <BadgeCheck className="h-3.5 w-3.5" strokeWidth={1.5} />
+                          Verified
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-xs text-muted flex items-center gap-1.5">
+                        <span>Electrical &amp; Wiring</span>
+                        <span>·</span>
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="h-3.5 w-3.5" strokeWidth={1.5} />
+                          Baneshwor, Kathmandu
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-4 pt-4 border-t border-border flex items-center justify-between text-sm">
+                  <div className="flex items-center gap-1.5 tabular-nums">
+                    <Star className="h-4 w-4 fill-amber-500 text-amber-500" strokeWidth={1.5} />
+                    <span className="font-mono font-medium text-ink">4.9</span>
+                    <span className="text-xs text-muted">(24 reviews)</span>
+                  </div>
+                  <div className="text-right">
+                    <span className="font-mono font-medium tabular-nums text-ink">Rs. 800/hr</span>
+                  </div>
+                </div>
+
+                <div className="mt-4 pt-4 border-t border-border">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-xs font-medium text-ink">Available today</span>
+                    <span className="inline-flex items-center gap-1 font-mono text-xs tabular-nums text-muted">
+                      <Clock className="h-3.5 w-3.5" strokeWidth={1.5} />
+                      60 min visit
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {PREVIEW_SLOTS.map((slot) => {
+                      const active = selectedPreviewSlot === slot;
+                      return (
+                        <button
+                          key={slot}
+                          type="button"
+                          onClick={() => setSelectedPreviewSlot(slot)}
+                          className={`h-9 rounded-lg border font-mono text-xs font-medium tabular-nums transition-colors duration-150 ${active
+                            ? 'border-brand bg-brand text-[#fdfbf7]'
+                            : 'border-border-strong bg-surface text-ink hover:border-brand hover:bg-brand-soft'
+                            }`}
+                        >
+                          {slot}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="mt-4 pt-4 border-t border-border flex flex-wrap items-center justify-between gap-3">
+                  <div className="text-xs text-muted">
+                    <span>Selected slot: </span>
+                    <span className="font-mono font-medium tabular-nums text-ink">
+                      {selectedPreviewSlot}
+                    </span>
+                  </div>
+                  <Link
+                    to="/providers?q=Electrician"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3.5 text-xs font-medium text-ink hover:border-brand hover:bg-brand hover:text-[#fdfbf7] transition-colors duration-150"
+                  >
+                    <span>Browse electricians</span>
+                    <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
         </div>
-
-        {/* Wave divider */}
-        <div className="absolute bottom-0 left-0 right-0">
-          <svg viewBox="0 0 1440 40" className="w-full" preserveAspectRatio="none">
-            <path d="M0,40 C360,0 1080,0 1440,40 L1440,40 L0,40 Z" fill="white" />
-          </svg>
-        </div>
       </section>
 
-      {/* ─── Stats bar ─────────────────────────────────────────────────── */}
-      <section className="border-b border-border">
-        <div className="mx-auto max-w-6xl px-4 py-8">
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            {STATS.map((s) => (
-              <div key={s.label} className="text-center">
-                <p className="text-2xl font-bold text-ink">{s.value}</p>
-                <p className="text-xs text-muted mt-0.5">{s.label}</p>
+      {/* ─── Grounding strip ───────────────────────────────────────────── */}
+      <section className="border-y border-border bg-card">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8">
+          <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
+            {groundingFacts.map((item) => (
+              <div key={item.label}>
+                <p className="font-mono text-2xl font-medium tabular-nums text-ink">{item.value}</p>
+                <p className="text-xs text-muted mt-1">{item.label}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ─── Popular categories ─────────────────────────────────────────── */}
-      <section className="py-14">
-        <div className="mx-auto max-w-6xl px-4">
+      {/* ─── Popular categories ────────────────────────────────────────── */}
+      <section className="py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-bold text-ink">Popular categories</h2>
-            <Link to="/services" className="flex items-center gap-1 text-sm font-medium text-brand hover:underline">
-              View all <ChevronRight className="h-4 w-4" />
+            <h2 className="text-2xl font-medium text-ink">Popular categories</h2>
+            <Link
+              to="/services"
+              className="inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline"
+            >
+              <span>View all</span>
+              <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
             </Link>
           </div>
 
@@ -152,12 +257,16 @@ export default function HomePage() {
                 <Link
                   key={cat.id}
                   to={`/services/${cat.slug}`}
-                  className="group flex flex-col items-center gap-3 rounded-xl border border-border bg-white p-5 text-center transition-all hover:border-brand hover:shadow-md hover:-translate-y-0.5"
+                  className="group flex flex-col items-start gap-3 rounded-xl border border-border bg-card p-5 card-rest transition-colors duration-150 hover:border-border-strong"
                 >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand/8 text-brand group-hover:bg-brand group-hover:text-white transition-all">
-                    {Icon ? <Icon className="h-6 w-6" /> : <Wrench className="h-6 w-6" />}
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-ink-secondary group-hover:border-brand/30 group-hover:bg-brand-soft group-hover:text-brand-dark transition-colors duration-150">
+                    {Icon ? (
+                      <Icon className="h-[18px] w-[18px]" strokeWidth={1.5} />
+                    ) : (
+                      <Wrench className="h-[18px] w-[18px]" strokeWidth={1.5} />
+                    )}
                   </div>
-                  <span className="text-xs font-semibold text-ink leading-tight">{cat.name}</span>
+                  <span className="text-sm font-medium text-ink leading-tight">{cat.name}</span>
                 </Link>
               );
             })}
@@ -166,55 +275,58 @@ export default function HomePage() {
       </section>
 
       {/* ─── How it works ──────────────────────────────────────────────── */}
-      <section className="bg-surface border-y border-border py-14">
-        <div className="mx-auto max-w-6xl px-4">
-          <h2 className="text-xl font-bold text-ink text-center mb-10">How it works</h2>
-          <ol className="grid gap-6 sm:grid-cols-3">
+      <section className="bg-surface border-y border-border py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <h2 className="text-2xl font-medium text-ink mb-8">How it works</h2>
+          <ol className="grid gap-4 sm:grid-cols-3">
             {[
               {
                 step: '01',
-                title: 'Find a service',
-                body: 'Search by category or keyword across Nepali cities.',
-                color: 'bg-brand/8 text-brand',
+                title: 'Search by service and city',
+                body: 'Browse categories or search local tradespeople across Nepali cities.',
               },
               {
                 step: '02',
-                title: 'Choose a professional',
-                body: 'Compare ratings, prices, and verified badges before you commit.',
-                color: 'bg-amber-50 text-amber-600',
+                title: 'Compare verified profiles',
+                body: 'Check ratings, NPR rates, experience, and document verification status.',
               },
               {
                 step: '03',
-                title: 'Book with confidence',
-                body: 'Pick your time slot and get instant confirmation.',
-                color: 'bg-violet-50 text-violet-600',
+                title: 'Book an open time slot',
+                body: 'Pick an available appointment window and track confirmation directly.',
               },
             ].map((item) => (
               <li
                 key={item.step}
-                className="relative rounded-xl border border-border bg-white p-6 card-shadow"
+                className="rounded-xl border border-border bg-card p-6 card-rest"
               >
-                <span className={`inline-flex items-center justify-center h-10 w-10 rounded-xl text-sm font-bold mb-4 ${item.color}`}>
+                <span className="font-mono text-xs font-medium tabular-nums text-brand">
                   {item.step}
                 </span>
-                <h3 className="font-semibold text-ink">{item.title}</h3>
-                <p className="mt-2 text-sm text-muted leading-relaxed">{item.body}</p>
+                <h3 className="mt-3 text-base font-medium text-ink">{item.title}</h3>
+                <p className="mt-2 text-sm text-ink-secondary leading-relaxed">{item.body}</p>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      {/* ─── Featured providers ─────────────────────────────────────────── */}
-      <section className="py-14">
-        <div className="mx-auto max-w-6xl px-4">
+      {/* ─── Featured providers ────────────────────────────────────────── */}
+      <section className="py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-xl font-bold text-ink">Featured providers</h2>
-              <p className="text-sm text-muted mt-0.5">Top-rated, verified professionals ready to help</p>
+              <h2 className="text-2xl font-medium text-ink">Featured providers</h2>
+              <p className="text-sm text-muted mt-1">
+                Verified professionals active across Nepal
+              </p>
             </div>
-            <Link to="/providers" className="flex items-center gap-1 text-sm font-medium text-brand hover:underline">
-              View all <ChevronRight className="h-4 w-4" />
+            <Link
+              to="/providers"
+              className="inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline"
+            >
+              <span>View all</span>
+              <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
             </Link>
           </div>
           <div>
@@ -231,62 +343,69 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ─── Why us ─────────────────────────────────────────────────────── */}
-      <section className="py-14 border-t border-border bg-surface">
-        <div className="mx-auto max-w-6xl px-4">
-          <h2 className="text-xl font-bold text-ink text-center mb-8">Why StuHelper?</h2>
+      {/* ─── Why StuHelper ─────────────────────────────────────────────── */}
+      <section className="py-16 border-t border-border bg-surface">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <h2 className="text-2xl font-medium text-ink mb-8">Built for local reliability</h2>
           <ul className="grid gap-4 sm:grid-cols-3">
             {[
               {
-                icon: <BadgeCheck className="h-6 w-6" />,
-                title: 'Verified Professionals',
-                body: 'Every provider is reviewed and verified before listing on our platform.',
-                color: 'bg-teal-50 text-teal-700',
+                icon: BadgeCheck,
+                title: 'Document-checked providers',
+                body: 'Providers submit citizenship, PAN, or trade credentials before receiving a verified badge.',
               },
               {
-                icon: <Star className="h-6 w-6" />,
-                title: 'Transparent Ratings',
-                body: 'See real reviews from real customers — no fake scores.',
-                color: 'bg-amber-50 text-amber-700',
+                icon: Star,
+                title: 'Reviews from completed jobs',
+                body: 'Ratings are tied directly to completed bookings so feedback reflects real work.',
               },
               {
-                icon: <Shield className="h-6 w-6" />,
-                title: 'Secure & Simple',
-                body: 'Book directly from your phone, no calls or back-and-forth needed.',
-                color: 'bg-violet-50 text-violet-700',
+                icon: Shield,
+                title: 'Conflict-free scheduling',
+                body: 'Available slots reflect weekly hours and blocked dates to prevent double bookings.',
               },
-            ].map((item) => (
-              <li key={item.title} className="rounded-xl border border-border bg-white p-6 card-shadow">
-                <div className={`inline-flex h-12 w-12 items-center justify-center rounded-xl mb-4 ${item.color}`}>
-                  {item.icon}
-                </div>
-                <h3 className="font-semibold text-ink">{item.title}</h3>
-                <p className="mt-2 text-sm text-muted leading-relaxed">{item.body}</p>
-              </li>
-            ))}
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <li
+                  key={item.title}
+                  className="rounded-xl border border-border bg-card p-6 card-rest"
+                >
+                  <div className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-brand mb-4">
+                    <Icon className="h-[18px] w-[18px]" strokeWidth={1.5} />
+                  </div>
+                  <h3 className="text-base font-medium text-ink">{item.title}</h3>
+                  <p className="mt-2 text-sm text-ink-secondary leading-relaxed">{item.body}</p>
+                </li>
+              );
+            })}
           </ul>
         </div>
       </section>
 
-      {/* ─── CTA banner ─────────────────────────────────────────────────── */}
-      <section className="gradient-hero py-14">
-        <div className="mx-auto max-w-6xl px-4 text-center">
-          <h2 className="text-2xl font-bold text-white sm:text-3xl">Ready to find help?</h2>
-          <p className="mt-3 text-teal-100/80 text-sm max-w-md mx-auto">
-            Join thousands of Nepalis who've already found trusted local professionals through StuHelper.
-          </p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+      {/* ─── CTA banner ────────────────────────────────────────────────── */}
+      <section className="bg-ink text-[#fdfbf7] py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 className="font-display text-3xl font-normal sm:text-4xl">
+              Ready to book a local professional
+            </h2>
+            <p className="mt-2 text-sm text-[#d6cfc3] max-w-lg">
+              Compare verified services near you or register your trade to start accepting bookings.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Link
               to="/providers"
-              className="rounded-xl bg-white px-6 py-2.5 text-sm font-semibold text-brand hover:bg-teal-50 transition-colors"
+              className="inline-flex h-11 items-center rounded-lg bg-[#fdfbf7] px-5 text-sm font-medium text-ink hover:bg-surface transition-colors duration-150"
             >
-              Browse Providers
+              Browse providers
             </Link>
             <Link
               to="/register"
-              className="rounded-xl border border-white/30 bg-white/10 px-6 py-2.5 text-sm font-semibold text-white hover:bg-white/20 transition-colors"
+              className="inline-flex h-11 items-center rounded-lg border border-white/20 px-5 text-sm font-medium text-[#fdfbf7] hover:bg-white/10 transition-colors duration-150"
             >
-              List Your Services
+              List your services
             </Link>
           </div>
         </div>

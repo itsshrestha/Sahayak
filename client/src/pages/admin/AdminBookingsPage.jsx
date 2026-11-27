@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CalendarDays, Search, RefreshCw, Eye, AlertCircle, Filter, CheckCircle, Clock } from 'lucide-react';
+import { Search, RefreshCw, Eye, AlertCircle, X } from 'lucide-react';
 import api from '../../api/axios';
 import { formatPrice } from '../../utils/format';
 
@@ -53,12 +53,12 @@ export default function AdminBookingsPage() {
   }
 
   const statusColors = {
-    PENDING: 'bg-amber-50 text-amber-700 border-amber-200',
-    ACCEPTED: 'bg-blue-50 text-blue-700 border-blue-200',
-    IN_PROGRESS: 'bg-purple-50 text-purple-700 border-purple-200',
-    COMPLETED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    REJECTED: 'bg-red-50 text-red-700 border-red-200',
-    CANCELLED: 'bg-gray-100 text-gray-700 border-gray-200',
+    PENDING: 'bg-amber-50 text-amber-800 border-amber-200',
+    ACCEPTED: 'bg-brand-soft text-brand-dark border-brand/20',
+    IN_PROGRESS: 'bg-surface text-ink border-border-strong',
+    COMPLETED: 'bg-[#eef7f0] text-[#15803d] border-[#bbf7d0]',
+    REJECTED: 'bg-red-50 text-red-800 border-red-200',
+    CANCELLED: 'bg-surface text-muted border-border',
   };
 
   const safeBookings = Array.isArray(bookings) ? bookings : [];
@@ -76,29 +76,28 @@ export default function AdminBookingsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-ink flex items-center gap-2">
-            <CalendarDays className="h-6 w-6 text-brand" /> Platform Bookings Queue
-          </h1>
+          <h1 className="text-2xl sm:text-3xl font-medium text-ink">Platform bookings</h1>
           <p className="text-sm text-muted mt-1">
-            Monitor, inspect, and manage all customer & provider service appointments.
+            Monitor and manage customer and provider service appointments.
           </p>
         </div>
 
         <button
+          type="button"
           onClick={fetchBookings}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-semibold text-muted hover:text-ink hover:bg-surface transition-colors self-start sm:self-auto"
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-strong bg-card px-3 text-xs font-medium text-ink-secondary hover:text-ink hover:bg-surface transition-colors duration-150 self-start sm:self-auto"
         >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} strokeWidth={1.5} />
+          <span>Refresh</span>
         </button>
       </div>
 
       {error && (
         <div className="flex items-center gap-3 rounded-lg bg-red-50 p-4 text-red-800 border border-red-200 text-sm">
-          <AlertCircle className="h-5 w-5 text-red-500 shrink-0" />
-          {error}
+          <AlertCircle className="h-4 w-4 text-red-600 shrink-0" strokeWidth={1.5} />
+          <span>{error}</span>
         </div>
       )}
 
@@ -108,35 +107,41 @@ export default function AdminBookingsPage() {
           {['ALL', 'PENDING', 'ACCEPTED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'].map((st) => (
             <button
               key={st}
+              type="button"
               onClick={() => setStatusFilter(st)}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`rounded-md px-3 py-1 text-xs font-medium transition-colors duration-150 ${
                 statusFilter === st
-                  ? 'bg-brand text-white'
-                  : 'text-muted hover:text-ink hover:bg-surface'
+                  ? 'bg-brand text-[#fdfbf7]'
+                  : 'text-ink-secondary hover:text-ink hover:bg-surface'
               }`}
             >
-              {st === 'ALL' ? 'All Statuses' : st.replace('_', ' ')}
+              {st === 'ALL'
+                ? 'All statuses'
+                : st.charAt(0) + st.slice(1).toLowerCase().replace('_', ' ')}
             </button>
           ))}
         </div>
 
         <div className="relative w-full sm:w-64">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
+          <Search
+            className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted pointer-events-none"
+            strokeWidth={1.5}
+          />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search booking, customer or provider…"
-            className="w-full rounded-lg border border-border bg-card py-1.5 pl-9 pr-4 text-xs text-ink focus:border-brand focus:outline-none"
+            placeholder="Search booking, customer, provider"
+            className="h-9 w-full rounded-lg border border-border-strong bg-card pl-9 pr-4 text-sm text-ink placeholder:text-muted focus:border-brand focus:outline-none"
           />
         </div>
       </div>
 
       {/* Table */}
-      <div className="overflow-hidden rounded-xl border border-border bg-card shadow-xs">
+      <div className="overflow-hidden rounded-xl border border-border bg-card card-rest">
         {loading ? (
           <div className="py-20 text-center">
-            <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+            <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-brand border-t-transparent" />
           </div>
         ) : filteredBookings.length === 0 ? (
           <div className="py-16 text-center text-muted text-sm">
@@ -144,12 +149,12 @@ export default function AdminBookingsPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left">
-              <thead className="bg-surface text-muted uppercase text-[10px] font-bold border-b border-border">
+            <table className="w-full text-sm text-left">
+              <thead className="bg-surface/60 text-muted text-xs font-medium border-b border-border">
                 <tr>
-                  <th className="px-5 py-3">Service & Customer</th>
+                  <th className="px-5 py-3">Service &amp; customer</th>
                   <th className="px-4 py-3">Provider</th>
-                  <th className="px-4 py-3">Date & Schedule</th>
+                  <th className="px-4 py-3">Date &amp; schedule</th>
                   <th className="px-4 py-3">Amount</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3 text-right">Actions</th>
@@ -157,42 +162,48 @@ export default function AdminBookingsPage() {
               </thead>
               <tbody className="divide-y divide-border">
                 {filteredBookings.map((b) => (
-                  <tr key={b.id} className="hover:bg-surface/50 transition-colors">
+                  <tr key={b.id} className="hover:bg-surface/40 transition-colors duration-150">
                     <td className="px-5 py-3.5">
                       <div>
-                        <p className="font-semibold text-ink text-sm">{b.service?.name}</p>
-                        <p className="text-muted text-[11px]">
-                          Customer: <span className="font-medium text-ink">{b.customer?.fullName || b.customer?.name}</span>
+                        <p className="font-medium text-ink">{b.service?.name}</p>
+                        <p className="text-muted text-xs mt-0.5">
+                          Customer:{' '}
+                          <span className="text-ink-secondary">
+                            {b.customer?.fullName || b.customer?.name}
+                          </span>
                         </p>
                       </div>
                     </td>
                     <td className="px-4 py-3.5">
                       <p className="font-medium text-ink">{b.provider?.businessName}</p>
-                      <p className="text-muted text-[11px]">{b.location || 'Nepal'}</p>
+                      <p className="text-muted text-xs mt-0.5">{b.location || 'Nepal'}</p>
                     </td>
-                    <td className="px-4 py-3.5">
-                      <p className="font-medium text-ink">
-                        {new Date(b.bookingDate).toLocaleDateString()}
+                    <td className="px-4 py-3.5 font-mono text-xs tabular-nums">
+                      <p className="text-ink">{new Date(b.bookingDate).toLocaleDateString()}</p>
+                      <p className="text-muted mt-0.5">
+                        {b.startTime}–{b.endTime}
                       </p>
-                      <p className="text-muted text-[11px]">{b.startTime} - {b.endTime}</p>
                     </td>
-                    <td className="px-4 py-3.5 font-bold text-brand">{formatPrice(b.price)}</td>
+                    <td className="px-4 py-3.5 font-mono font-medium tabular-nums text-ink">
+                      {formatPrice(b.price)}
+                    </td>
                     <td className="px-4 py-3.5">
                       <span
-                        className={`inline-flex items-center px-2 py-0.5 text-[10px] font-bold rounded-full border ${
-                          statusColors[b.status] || 'bg-gray-100 text-gray-800'
+                        className={`inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-md border ${
+                          statusColors[b.status] || 'bg-surface text-ink border-border'
                         }`}
                       >
                         {b.status.replace('_', ' ')}
                       </span>
                     </td>
-                    <td className="px-4 py-3.5 text-right space-x-2">
+                    <td className="px-4 py-3.5 text-right">
                       <button
+                        type="button"
                         onClick={() => setSelectedBooking(b)}
-                        className="p-1.5 rounded-lg border border-border text-muted hover:text-ink hover:bg-surface transition-colors"
-                        title="View Details"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted hover:text-ink hover:bg-surface transition-colors duration-150"
+                        title="View details"
                       >
-                        <Eye className="h-4 w-4" />
+                        <Eye className="h-4 w-4" strokeWidth={1.5} />
                       </button>
                     </td>
                   </tr>
@@ -205,83 +216,95 @@ export default function AdminBookingsPage() {
 
       {/* Detail Modal */}
       {selectedBooking && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg rounded-xl bg-card border border-border p-6 shadow-xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
+          <div className="w-full max-w-lg rounded-xl bg-card border border-border-strong p-6 popover-shadow space-y-4">
             <div className="flex items-center justify-between border-b border-border pb-3">
-              <h3 className="text-base font-bold text-ink">Booking Details</h3>
+              <h3 className="text-base font-semibold text-ink">Booking details</h3>
               <button
+                type="button"
                 onClick={() => setSelectedBooking(null)}
-                className="text-xs text-muted hover:text-ink"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:text-ink hover:bg-surface transition-colors duration-150"
+                aria-label="Close modal"
               >
-                ✕ Close
+                <X className="h-4 w-4" strokeWidth={1.5} />
               </button>
             </div>
 
-            <div className="space-y-3 text-xs">
+            <div className="space-y-3 text-sm">
               <div>
-                <span className="text-muted block text-[11px]">Service</span>
-                <span className="font-bold text-ink text-sm">{selectedBooking.service?.name}</span>
+                <span className="text-muted block text-xs">Service</span>
+                <span className="font-medium text-ink">{selectedBooking.service?.name}</span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 bg-surface p-3 rounded-lg border border-border">
+              <div className="grid grid-cols-2 gap-3 bg-surface p-3.5 rounded-lg border border-border text-xs">
                 <div>
-                  <span className="text-muted block text-[10px] uppercase font-bold">Customer</span>
-                  <span className="font-medium text-ink">{selectedBooking.customer?.fullName}</span>
-                  <p className="text-muted text-[11px]">{selectedBooking.customer?.email}</p>
+                  <span className="text-muted block font-medium">Customer</span>
+                  <span className="font-medium text-ink mt-0.5 block">
+                    {selectedBooking.customer?.fullName}
+                  </span>
+                  <p className="text-muted mt-0.5">{selectedBooking.customer?.email}</p>
                 </div>
                 <div>
-                  <span className="text-muted block text-[10px] uppercase font-bold">Provider</span>
-                  <span className="font-medium text-ink">{selectedBooking.provider?.businessName}</span>
-                  <p className="text-muted text-[11px]">{selectedBooking.provider?.phone}</p>
+                  <span className="text-muted block font-medium">Provider</span>
+                  <span className="font-medium text-ink mt-0.5 block">
+                    {selectedBooking.provider?.businessName}
+                  </span>
+                  <p className="font-mono tabular-nums text-muted mt-0.5">
+                    {selectedBooking.provider?.phone}
+                  </p>
                 </div>
               </div>
 
               <div className="flex items-center justify-between py-1">
-                <span className="text-muted">Booking Price:</span>
-                <span className="font-bold text-brand text-sm">{formatPrice(selectedBooking.price)}</span>
+                <span className="text-muted">Booking price</span>
+                <span className="font-mono font-medium tabular-nums text-brand">
+                  {formatPrice(selectedBooking.price)}
+                </span>
               </div>
 
               <div className="flex items-center justify-between py-1">
-                <span className="text-muted">Current Status:</span>
+                <span className="text-muted">Status</span>
                 <span
-                  className={`px-2.5 py-0.5 text-xs font-bold rounded-full border ${
-                    statusColors[selectedBooking.status] || 'bg-gray-100'
+                  className={`px-2.5 py-0.5 text-xs font-medium rounded-md border ${
+                    statusColors[selectedBooking.status] || 'bg-surface border-border'
                   }`}
                 >
-                  {selectedBooking.status}
+                  {selectedBooking.status.replace('_', ' ')}
                 </span>
               </div>
 
               {selectedBooking.customerNote && (
-                <div className="bg-amber-50 border border-amber-200 p-2.5 rounded-lg text-amber-900">
-                  <span className="font-bold block text-[10px]">Customer Request Note:</span>
-                  <p className="text-xs">{selectedBooking.customerNote}</p>
+                <div className="bg-amber-50 border border-amber-200 p-3 rounded-lg text-amber-900">
+                  <span className="font-medium block text-xs">Customer note</span>
+                  <p className="text-xs mt-1">{selectedBooking.customerNote}</p>
                 </div>
               )}
             </div>
 
-            {/* Admin Override Action */}
             <div className="border-t border-border pt-4 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold text-muted">Admin Override Status:</span>
+              <span className="text-xs font-medium text-muted">Override status</span>
               <div className="flex items-center gap-2">
                 {selectedBooking.status !== 'COMPLETED' && (
                   <button
+                    type="button"
                     disabled={actionLoadingId === selectedBooking.id}
                     onClick={() => handleUpdateStatus(selectedBooking.id, 'COMPLETED')}
-                    className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                    className="h-8 rounded-lg bg-brand px-3 text-xs font-medium text-[#fdfbf7] hover:bg-brand-dark disabled:opacity-50 transition-colors duration-150"
                   >
-                    Mark Complete
+                    Mark complete
                   </button>
                 )}
-                {selectedBooking.status !== 'CANCELLED' && selectedBooking.status !== 'COMPLETED' && (
-                  <button
-                    disabled={actionLoadingId === selectedBooking.id}
-                    onClick={() => handleUpdateStatus(selectedBooking.id, 'CANCELLED')}
-                    className="rounded-md border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
-                  >
-                    Cancel Booking
-                  </button>
-                )}
+                {selectedBooking.status !== 'CANCELLED' &&
+                  selectedBooking.status !== 'COMPLETED' && (
+                    <button
+                      type="button"
+                      disabled={actionLoadingId === selectedBooking.id}
+                      onClick={() => handleUpdateStatus(selectedBooking.id, 'CANCELLED')}
+                      className="h-8 rounded-lg border border-red-200 bg-red-50 px-3 text-xs font-medium text-red-700 hover:bg-red-100 disabled:opacity-50 transition-colors duration-150"
+                    >
+                      Cancel booking
+                    </button>
+                  )}
               </div>
             </div>
           </div>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, Star, MapPin, BadgeCheck, Phone, ArrowRight } from 'lucide-react';
+import { Heart, Star, MapPin, BadgeCheck, ArrowRight } from 'lucide-react';
 import { getCustomerFavorites, toggleFavorite } from '../api/favoriteApi';
 import { formatRating } from '../utils/format';
 import EmptyState from '../components/EmptyState';
@@ -44,17 +44,17 @@ export default function FavoritesPage() {
   if (loading) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-20 text-center">
-        <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+        <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-brand border-t-transparent" />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-ink sm:text-3xl">My Favorite Providers</h1>
+        <h1 className="text-2xl sm:text-3xl font-medium text-ink">Favorite providers</h1>
         <p className="text-sm text-muted mt-1">
-          Quickly access your saved local professionals and book services on demand.
+          Saved local professionals for quick rebooking.
         </p>
       </div>
 
@@ -67,12 +67,18 @@ export default function FavoritesPage() {
       {favorites.length === 0 ? (
         <EmptyState
           title="No favorite providers saved yet"
-          description="Click the heart icon on any provider profile to add them to your saved list for easy rebooking."
-          actionLabel="Discover Providers"
-          onAction={() => window.location.href = '/providers'}
+          description="Use the heart action on any provider profile to save them here."
+          action={
+            <Link
+              to="/providers"
+              className="inline-flex h-9 items-center rounded-lg bg-brand px-4 text-sm font-medium text-[#fdfbf7] hover:bg-brand-dark transition-colors duration-150"
+            >
+              Discover providers
+            </Link>
+          }
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {favorites.map((provider) => {
             const categories = Array.from(
               new Set(provider.services?.map((s) => s.category?.name).filter(Boolean))
@@ -81,44 +87,52 @@ export default function FavoritesPage() {
             return (
               <div
                 key={provider.id}
-                className="rounded-xl border border-border bg-card p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
+                className="rounded-xl border border-border bg-card p-5 card-rest hover:border-border-strong transition-colors duration-150 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="h-12 w-12 rounded-full bg-brand/10 text-brand font-bold flex items-center justify-center text-lg shrink-0">
-                        {provider.businessName?.[0] || 'P'}
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="h-11 w-11 rounded-lg border border-border bg-surface text-ink font-mono font-medium flex items-center justify-center text-xs shrink-0">
+                        {(provider.businessName || 'P').slice(0, 2).toUpperCase()}
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <h3 className="font-bold text-ink text-base">{provider.businessName}</h3>
+                          <h3 className="font-medium text-ink text-sm truncate">
+                            {provider.businessName}
+                          </h3>
                           {provider.isVerified && (
-                            <BadgeCheck className="h-4 w-4 text-brand shrink-0" title="Verified Provider" />
+                            <BadgeCheck className="h-4 w-4 text-brand shrink-0" strokeWidth={1.5} title="Verified provider" />
                           )}
                         </div>
-                        <p className="text-xs text-muted flex items-center gap-1 mt-0.5">
-                          <MapPin className="h-3.5 w-3.5" /> {provider.city}, {provider.province}
+                        <p className="text-xs text-muted flex items-center gap-1 mt-0.5 truncate">
+                          <MapPin className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+                          <span>
+                            {provider.city}, {provider.province}
+                          </span>
                         </p>
                       </div>
                     </div>
 
                     <button
+                      type="button"
                       disabled={removingId === provider.id}
                       onClick={() => handleRemove(provider.id)}
-                      className="text-red-500 hover:text-red-700 p-1.5 rounded-full hover:bg-red-50 transition-colors"
+                      className="flex h-8 w-8 items-center justify-center text-red-600 rounded-lg hover:bg-red-50 transition-colors duration-150 shrink-0"
                       title="Remove from favorites"
+                      aria-label="Remove from favorites"
                     >
-                      <Heart className="h-5 w-5 fill-red-500" />
+                      <Heart className="h-4 w-4 fill-red-600" strokeWidth={1.5} />
                     </button>
                   </div>
 
-                  {/* Rating & Services */}
                   <div className="mt-4 pt-3 border-t border-border flex items-center justify-between text-xs text-muted">
-                    <span className="flex items-center gap-1 font-semibold text-ink">
-                      <Star className="h-3.5 w-3.5 text-amber-400 fill-amber-400" />
+                    <span className="flex items-center gap-1 font-mono font-medium tabular-nums text-ink">
+                      <Star className="h-3.5 w-3.5 text-amber-500 fill-amber-500" strokeWidth={1.5} />
                       {formatRating(provider.rating)} ({provider.totalReviews})
                     </span>
-                    <span>{provider.yearsOfExperience ? `${provider.yearsOfExperience} yrs exp` : ''}</span>
+                    <span className="font-mono tabular-nums">
+                      {provider.yearsOfExperience ? `${provider.yearsOfExperience}y exp` : ''}
+                    </span>
                   </div>
 
                   {categories.length > 0 && (
@@ -126,7 +140,7 @@ export default function FavoritesPage() {
                       {categories.slice(0, 3).map((cat) => (
                         <span
                           key={cat}
-                          className="inline-block rounded-md bg-surface px-2 py-0.5 text-xs text-muted font-medium border border-border"
+                          className="inline-block rounded-md bg-surface px-2 py-0.5 text-xs text-ink-secondary font-medium border border-border"
                         >
                           {cat}
                         </span>
@@ -135,12 +149,13 @@ export default function FavoritesPage() {
                   )}
                 </div>
 
-                <div className="mt-5 pt-3 border-t border-border flex items-center gap-2">
+                <div className="mt-5 pt-3 border-t border-border">
                   <Link
                     to={`/providers/${provider.id}`}
-                    className="w-full text-center rounded-lg bg-brand px-3 py-2 text-xs font-semibold text-white hover:bg-brand/90 transition-colors flex items-center justify-center gap-1"
+                    className="h-9 w-full rounded-lg bg-brand px-3 text-xs font-medium text-[#fdfbf7] hover:bg-brand-dark transition-colors duration-150 flex items-center justify-center gap-1.5"
                   >
-                    View & Book <ArrowRight className="h-3.5 w-3.5" />
+                    <span>View &amp; book</span>
+                    <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
                   </Link>
                 </div>
               </div>

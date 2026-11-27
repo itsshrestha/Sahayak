@@ -1,7 +1,17 @@
 import { Outlet, Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import NotificationDropdown from '../components/NotificationDropdown';
-import { LayoutDashboard, CalendarDays, MessageSquare, Heart, Shield, Wrench, Clock, Menu, X } from 'lucide-react';
+import {
+  LayoutDashboard,
+  CalendarDays,
+  MessageSquare,
+  Heart,
+  Shield,
+  Wrench,
+  Clock,
+  Menu,
+  X,
+} from 'lucide-react';
 import { useState } from 'react';
 
 export default function PublicLayout() {
@@ -14,14 +24,16 @@ export default function PublicLayout() {
   }
 
   const linkClass = ({ isActive }) =>
-    `text-sm transition-colors font-medium ${isActive
-      ? 'text-brand'
-      : 'text-muted hover:text-ink'}`;
+    `text-sm font-medium transition-colors duration-150 ${
+      isActive ? 'text-brand' : 'text-ink-secondary hover:text-ink'
+    }`;
 
   const mobileLinkClass = ({ isActive }) =>
-    `flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive
-      ? 'bg-brand/10 text-brand'
-      : 'text-ink hover:bg-surface'}`;
+    `flex h-9 items-center gap-2.5 rounded-lg px-3 text-sm font-medium transition-colors duration-150 ${
+      isActive
+        ? 'bg-brand-soft text-brand-dark border border-brand/20'
+        : 'text-ink-secondary hover:bg-surface hover:text-ink border border-transparent'
+    }`;
 
   const ProviderLinks = () => (
     <>
@@ -38,7 +50,7 @@ export default function PublicLayout() {
         Availability
       </NavLink>
       <NavLink to="/provider/services" className={linkClass} onClick={() => setMobileOpen(false)}>
-        My Services
+        My services
       </NavLink>
     </>
   );
@@ -49,7 +61,7 @@ export default function PublicLayout() {
         Dashboard
       </NavLink>
       <NavLink to="/bookings" className={linkClass} onClick={() => setMobileOpen(false)}>
-        My Bookings
+        Bookings
       </NavLink>
       <NavLink to="/messages" className={linkClass} onClick={() => setMobileOpen(false)}>
         Messages
@@ -75,18 +87,24 @@ export default function PublicLayout() {
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-white">
-      <header className="sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
-          <Link to="/" className="flex items-center gap-2 text-base font-bold tracking-tight text-ink">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand text-white text-xs font-bold">S</span>
+    <div className="flex min-h-screen flex-col bg-canvas text-ink">
+      <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-xs">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+          <Link to="/" className="flex items-center gap-2.5 text-base font-semibold text-ink">
+            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-brand text-xs font-medium text-[#fdfbf7]">
+              S
+            </span>
             <span>StuHelper</span>
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-5">
-            <NavLink to="/services" className={linkClass}>Services</NavLink>
-            <NavLink to="/providers" className={linkClass}>Providers</NavLink>
+          <nav className="hidden md:flex items-center gap-6">
+            <NavLink to="/services" className={linkClass}>
+              Services
+            </NavLink>
+            <NavLink to="/providers" className={linkClass}>
+              Providers
+            </NavLink>
 
             {!loading && isAuthenticated ? (
               <>
@@ -95,85 +113,132 @@ export default function PublicLayout() {
                 {user.role === 'ADMIN' && <AdminLinks />}
 
                 <NotificationDropdown />
-                <NavLink to="/profile" className={linkClass}>Profile</NavLink>
+                <NavLink to="/profile" className={linkClass}>
+                  Profile
+                </NavLink>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="text-sm font-medium text-muted hover:text-ink transition-colors"
+                  className="text-sm font-medium text-muted hover:text-ink transition-colors duration-150"
                 >
                   Log out
                 </button>
               </>
             ) : (
               <>
-                <NavLink to="/login" className={linkClass}>Login</NavLink>
+                <NavLink to="/login" className={linkClass}>
+                  Log in
+                </NavLink>
                 <NavLink
                   to="/register"
-                  className="rounded-lg bg-brand px-4 py-1.5 text-sm font-semibold text-white hover:bg-brand-dark transition-colors shadow-sm"
+                  className="inline-flex h-9 items-center rounded-lg bg-brand px-4 text-sm font-medium text-[#fdfbf7] hover:bg-brand-dark transition-colors duration-150 active:scale-[0.98]"
                 >
-                  Get Started
+                  Get started
                 </NavLink>
               </>
             )}
           </nav>
 
-          {/* Mobile burger */}
+          {/* Mobile menu button */}
           <button
-            className="flex md:hidden items-center justify-center p-2 rounded-lg text-muted hover:text-ink hover:bg-surface transition-colors"
+            type="button"
+            className="flex md:hidden h-9 w-9 items-center justify-center rounded-lg text-ink-secondary hover:text-ink hover:bg-surface transition-colors duration-150"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Toggle menu"
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {mobileOpen ? (
+              <X className="h-4 w-4" strokeWidth={1.5} />
+            ) : (
+              <Menu className="h-4 w-4" strokeWidth={1.5} />
+            )}
           </button>
         </div>
 
         {/* Mobile menu */}
         {mobileOpen && (
-          <div className="md:hidden border-t border-border bg-white px-4 pb-4 pt-2 animate-fade-in">
+          <div className="md:hidden border-t border-border bg-card px-4 pb-4 pt-3 animate-fade-in">
             <div className="flex flex-col gap-1">
-              <NavLink to="/services" className={mobileLinkClass} onClick={() => setMobileOpen(false)}>Services</NavLink>
-              <NavLink to="/providers" className={mobileLinkClass} onClick={() => setMobileOpen(false)}>Providers</NavLink>
+              <NavLink to="/services" className={mobileLinkClass} onClick={() => setMobileOpen(false)}>
+                Services
+              </NavLink>
+              <NavLink to="/providers" className={mobileLinkClass} onClick={() => setMobileOpen(false)}>
+                Providers
+              </NavLink>
 
               {!loading && isAuthenticated ? (
                 <>
                   {user.role === 'PROVIDER' && (
                     <>
-                      <NavLink to="/provider/dashboard" className={mobileLinkClass} onClick={() => setMobileOpen(false)}><LayoutDashboard className="h-4 w-4" /> Dashboard</NavLink>
-                      <NavLink to="/provider/bookings" className={mobileLinkClass} onClick={() => setMobileOpen(false)}><CalendarDays className="h-4 w-4" /> Bookings</NavLink>
-                      <NavLink to="/provider/messages" className={mobileLinkClass} onClick={() => setMobileOpen(false)}><MessageSquare className="h-4 w-4" /> Messages</NavLink>
-                      <NavLink to="/provider/availability" className={mobileLinkClass} onClick={() => setMobileOpen(false)}><Clock className="h-4 w-4" /> Availability</NavLink>
-                      <NavLink to="/provider/services" className={mobileLinkClass} onClick={() => setMobileOpen(false)}><Wrench className="h-4 w-4" /> My Services</NavLink>
-                      <NavLink to="/provider/verification" className={mobileLinkClass} onClick={() => setMobileOpen(false)}><Shield className="h-4 w-4" /> Verification</NavLink>
+                      <NavLink to="/provider/dashboard" className={mobileLinkClass} onClick={() => setMobileOpen(false)}>
+                        <LayoutDashboard className="h-4 w-4 shrink-0" strokeWidth={1.5} /> Dashboard
+                      </NavLink>
+                      <NavLink to="/provider/bookings" className={mobileLinkClass} onClick={() => setMobileOpen(false)}>
+                        <CalendarDays className="h-4 w-4 shrink-0" strokeWidth={1.5} /> Bookings
+                      </NavLink>
+                      <NavLink to="/provider/messages" className={mobileLinkClass} onClick={() => setMobileOpen(false)}>
+                        <MessageSquare className="h-4 w-4 shrink-0" strokeWidth={1.5} /> Messages
+                      </NavLink>
+                      <NavLink to="/provider/availability" className={mobileLinkClass} onClick={() => setMobileOpen(false)}>
+                        <Clock className="h-4 w-4 shrink-0" strokeWidth={1.5} /> Availability
+                      </NavLink>
+                      <NavLink to="/provider/services" className={mobileLinkClass} onClick={() => setMobileOpen(false)}>
+                        <Wrench className="h-4 w-4 shrink-0" strokeWidth={1.5} /> My services
+                      </NavLink>
+                      <NavLink to="/provider/verification" className={mobileLinkClass} onClick={() => setMobileOpen(false)}>
+                        <Shield className="h-4 w-4 shrink-0" strokeWidth={1.5} /> Verification
+                      </NavLink>
                     </>
                   )}
                   {user.role === 'CUSTOMER' && (
                     <>
-                      <NavLink to="/dashboard" className={mobileLinkClass} onClick={() => setMobileOpen(false)}><LayoutDashboard className="h-4 w-4" /> Dashboard</NavLink>
-                      <NavLink to="/bookings" className={mobileLinkClass} onClick={() => setMobileOpen(false)}><CalendarDays className="h-4 w-4" /> My Bookings</NavLink>
-                      <NavLink to="/messages" className={mobileLinkClass} onClick={() => setMobileOpen(false)}><MessageSquare className="h-4 w-4" /> Messages</NavLink>
-                      <NavLink to="/favorites" className={mobileLinkClass} onClick={() => setMobileOpen(false)}><Heart className="h-4 w-4" /> Favorites</NavLink>
+                      <NavLink to="/dashboard" className={mobileLinkClass} onClick={() => setMobileOpen(false)}>
+                        <LayoutDashboard className="h-4 w-4 shrink-0" strokeWidth={1.5} /> Dashboard
+                      </NavLink>
+                      <NavLink to="/bookings" className={mobileLinkClass} onClick={() => setMobileOpen(false)}>
+                        <CalendarDays className="h-4 w-4 shrink-0" strokeWidth={1.5} /> Bookings
+                      </NavLink>
+                      <NavLink to="/messages" className={mobileLinkClass} onClick={() => setMobileOpen(false)}>
+                        <MessageSquare className="h-4 w-4 shrink-0" strokeWidth={1.5} /> Messages
+                      </NavLink>
+                      <NavLink to="/favorites" className={mobileLinkClass} onClick={() => setMobileOpen(false)}>
+                        <Heart className="h-4 w-4 shrink-0" strokeWidth={1.5} /> Favorites
+                      </NavLink>
                     </>
                   )}
                   {user.role === 'ADMIN' && (
                     <>
-                      <NavLink to="/admin/dashboard" className={mobileLinkClass} onClick={() => setMobileOpen(false)}><LayoutDashboard className="h-4 w-4" /> Admin Dashboard</NavLink>
-                      <NavLink to="/admin/verifications" className={mobileLinkClass} onClick={() => setMobileOpen(false)}><Shield className="h-4 w-4" /> Verifications</NavLink>
+                      <NavLink to="/admin/dashboard" className={mobileLinkClass} onClick={() => setMobileOpen(false)}>
+                        <LayoutDashboard className="h-4 w-4 shrink-0" strokeWidth={1.5} /> Admin dashboard
+                      </NavLink>
+                      <NavLink to="/admin/verifications" className={mobileLinkClass} onClick={() => setMobileOpen(false)}>
+                        <Shield className="h-4 w-4 shrink-0" strokeWidth={1.5} /> Verifications
+                      </NavLink>
                     </>
                   )}
 
-                  <NavLink to="/profile" className={mobileLinkClass} onClick={() => setMobileOpen(false)}>Profile</NavLink>
+                  <NavLink to="/profile" className={mobileLinkClass} onClick={() => setMobileOpen(false)}>
+                    Profile
+                  </NavLink>
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 transition-colors mt-1"
+                    className="mt-1 flex h-9 items-center gap-2.5 rounded-lg px-3 text-sm font-medium text-red-700 hover:bg-red-50 transition-colors duration-150"
                   >
                     Log out
                   </button>
                 </>
               ) : (
                 <>
-                  <NavLink to="/login" className={mobileLinkClass} onClick={() => setMobileOpen(false)}>Login</NavLink>
-                  <NavLink to="/register" className="mx-4 mt-2 block rounded-lg bg-brand py-2.5 text-center text-sm font-semibold text-white" onClick={() => setMobileOpen(false)}>Get Started</NavLink>
+                  <NavLink to="/login" className={mobileLinkClass} onClick={() => setMobileOpen(false)}>
+                    Log in
+                  </NavLink>
+                  <NavLink
+                    to="/register"
+                    className="mt-2 flex h-10 items-center justify-center rounded-lg bg-brand text-sm font-medium text-[#fdfbf7] hover:bg-brand-dark transition-colors duration-150"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    Get started
+                  </NavLink>
                 </>
               )}
             </div>
@@ -186,22 +251,32 @@ export default function PublicLayout() {
       </main>
 
       <footer className="border-t border-border bg-surface">
-        <div className="mx-auto max-w-6xl px-4 py-8">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-10">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-brand text-white text-xs font-bold">S</span>
-                <span className="font-bold text-ink">StuHelper</span>
+              <div className="flex items-center gap-2.5 mb-1.5">
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-brand text-[#fdfbf7] text-xs font-medium">
+                  S
+                </span>
+                <span className="font-semibold text-ink">StuHelper</span>
               </div>
-              <p className="text-xs text-muted">Nepal's trusted local services marketplace</p>
+              <p className="text-xs text-muted">Nepal&apos;s local services marketplace</p>
             </div>
-            <nav className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted">
-              <Link to="/services" className="hover:text-ink transition-colors">Services</Link>
-              <Link to="/providers" className="hover:text-ink transition-colors">Providers</Link>
-              <Link to="/register" className="hover:text-ink transition-colors">Become a Provider</Link>
+            <nav className="flex flex-wrap gap-x-6 gap-y-2 text-xs font-medium text-ink-secondary">
+              <Link to="/services" className="hover:text-ink transition-colors duration-150">
+                Services
+              </Link>
+              <Link to="/providers" className="hover:text-ink transition-colors duration-150">
+                Providers
+              </Link>
+              <Link to="/register" className="hover:text-ink transition-colors duration-150">
+                Become a provider
+              </Link>
             </nav>
           </div>
-          <p className="mt-6 text-xs text-muted border-t border-border pt-4">© 2026 StuHelper. All rights reserved.</p>
+          <p className="mt-6 border-t border-border pt-4 text-xs text-muted">
+            © 2026 StuHelper
+          </p>
         </div>
       </footer>
     </div>

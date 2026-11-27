@@ -29,7 +29,9 @@ export default function ProviderDetailPage() {
     Promise.all([
       getProvider(id),
       getProviderReviews(id).catch(() => ({ data: [] })),
-      user ? checkFavoriteStatus(id).catch(() => ({ isFavorite: false })) : Promise.resolve({ isFavorite: false }),
+      user
+        ? checkFavoriteStatus(id).catch(() => ({ isFavorite: false }))
+        : Promise.resolve({ isFavorite: false }),
     ])
       .then(([resProv, resRev, resFav]) => {
         const p = resProv.data;
@@ -37,7 +39,6 @@ export default function ProviderDetailPage() {
         setReviews(resRev.data || []);
         setIsFavorite(resFav.isFavorite);
 
-        // Pre-select the first active service
         const first = (p.services || []).filter((s) => s.isActive)[0];
         if (first) setSelectedService(first);
       })
@@ -67,7 +68,6 @@ export default function ProviderDetailPage() {
       return;
     }
     if (!selectedSlot) return;
-    // Phase 5: navigate to booking page with state
     navigate(`/book/${id}`, {
       state: {
         providerId: id,
@@ -104,18 +104,19 @@ export default function ProviderDetailPage() {
   const activeServices = (provider.services || []).filter((s) => s.isActive);
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-10">
+    <section className="mx-auto max-w-6xl px-4 sm:px-6 py-10">
       {/* Breadcrumb + header */}
       <div className="flex flex-col gap-6 border-b border-border pb-8 lg:flex-row lg:items-start lg:justify-between">
-        <div>
-          <p className="text-sm text-muted">
-            <Link to="/providers" className="hover:text-ink">
+        <div className="min-w-0 flex-1">
+          <p className="text-xs text-muted">
+            <Link to="/providers" className="hover:text-ink transition-colors duration-150">
               Providers
             </Link>{' '}
-            / {provider.businessName}
+            / <span className="text-ink-secondary">{provider.businessName}</span>
           </p>
-          <div className="flex items-center justify-between gap-4">
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink">
+
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
+            <h1 className="text-2xl sm:text-3xl font-medium text-ink">
               {provider.businessName}
             </h1>
 
@@ -129,49 +130,62 @@ export default function ProviderDetailPage() {
                   }
                   navigate('/messages', { state: { providerId: id } });
                 }}
-                className="flex items-center gap-1.5 rounded-lg border border-brand bg-brand/5 px-3 py-1.5 text-xs font-semibold text-brand hover:bg-brand/10 transition-all"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-brand/25 bg-brand-soft px-3 text-xs font-medium text-brand-dark hover:bg-brand hover:text-[#fdfbf7] transition-colors duration-150"
               >
-                <MessageSquare className="h-4 w-4" />
-                Message Provider
+                <MessageSquare className="h-4 w-4" strokeWidth={1.5} />
+                <span>Message provider</span>
               </button>
 
               <button
                 type="button"
                 disabled={togglingFav}
                 onClick={handleToggleFav}
-                className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all ${
-                  isFavorite
-                    ? 'border-red-200 bg-red-50 text-red-600'
-                    : 'border-border bg-card text-muted hover:text-ink hover:bg-surface'
-                }`}
+                className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors duration-150 ${isFavorite
+                  ? 'border-red-200 bg-red-50 text-red-700'
+                  : 'border-border-strong bg-card text-ink-secondary hover:text-ink hover:bg-surface'
+                  }`}
               >
-                <Heart className={`h-4 w-4 ${isFavorite ? 'fill-red-500 text-red-500' : ''}`} />
-                {isFavorite ? 'Saved to Favorites' : 'Save Favorite'}
+                <Heart
+                  className={`h-4 w-4 ${isFavorite ? 'fill-red-600 text-red-600' : ''}`}
+                  strokeWidth={1.5}
+                />
+                <span>{isFavorite ? 'Saved' : 'Save'}</span>
               </button>
             </div>
           </div>
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
-            <span className="inline-flex items-center gap-1">
-              <MapPin className="h-4 w-4" aria-hidden />
+
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-secondary">
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="h-4 w-4 text-muted" strokeWidth={1.5} aria-hidden />
               {[provider.area, provider.city, provider.province].filter(Boolean).join(', ')}
             </span>
-            <span className="inline-flex items-center gap-1">
-              <Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden />
-              {formatRating(provider.rating)} · {provider.totalReviews || reviews.length} reviews
+            <span className="inline-flex items-center gap-1.5 tabular-nums">
+              <Star className="h-4 w-4 fill-amber-500 text-amber-500" strokeWidth={1.5} aria-hidden />
+              <span className="font-mono font-medium text-ink">
+                {formatRating(provider.rating)}
+              </span>
+              <span className="text-muted">
+                · {provider.totalReviews || reviews.length} reviews
+              </span>
             </span>
-            <span>{provider.completedJobs || 0} completed jobs</span>
+            <span className="font-mono text-xs tabular-nums text-muted">
+              {provider.completedJobs || 0} completed jobs
+            </span>
             {provider.isVerified && (
-              <span className="inline-flex items-center gap-1 text-brand">
-                <BadgeCheck className="h-4 w-4" aria-hidden />
-                Verified Provider
+              <span className="inline-flex items-center gap-1 rounded-md border border-brand/25 bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand-dark">
+                <BadgeCheck className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
+                Verified provider
               </span>
             )}
           </div>
+
           {provider.description && (
-            <p className="mt-4 max-w-2xl text-muted">{provider.description}</p>
+            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-secondary">
+              {provider.description}
+            </p>
           )}
           {provider.yearsOfExperience > 0 && (
-            <p className="mt-2 text-sm text-muted">
+            <p className="mt-2 font-mono text-xs tabular-nums text-muted">
               {provider.yearsOfExperience} years of experience
             </p>
           )}
@@ -194,19 +208,19 @@ export default function ProviderDetailPage() {
 
       {/* Body */}
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_280px]">
-        {/* Left: services + reviews */}
         <div>
-          <h2 className="text-lg font-semibold text-ink">Services</h2>
+          <h2 className="text-lg font-medium text-ink">Services</h2>
           {activeServices.length === 0 ? (
             <p className="mt-3 text-sm text-muted">No services listed yet.</p>
           ) : (
-            <ul className="mt-4 divide-y divide-border border border-border">
+            <ul className="mt-4 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
               {activeServices.map((service) => (
                 <li
                   key={service.id}
-                  className={`flex cursor-pointer flex-col gap-1 px-4 py-4 transition-colors hover:bg-surface sm:flex-row sm:items-center sm:justify-between ${
-                    selectedService?.id === service.id ? 'bg-brand/5 ring-1 ring-inset ring-brand/20' : ''
-                  }`}
+                  className={`flex cursor-pointer flex-col gap-2 px-4 py-4 transition-colors duration-150 sm:flex-row sm:items-center sm:justify-between ${selectedService?.id === service.id
+                    ? 'bg-brand-soft/60'
+                    : 'hover:bg-surface/60'
+                    }`}
                   onClick={() => {
                     setSelectedService(service);
                     setSelectedSlot(null);
@@ -222,16 +236,16 @@ export default function ProviderDetailPage() {
                   }}
                 >
                   <div>
-                    <p className="font-medium text-ink">{service.name}</p>
-                    <p className="text-sm text-muted">
+                    <p className="text-sm font-medium text-ink">{service.name}</p>
+                    <p className="text-xs text-muted mt-0.5 tabular-nums">
                       {service.category?.name}
                       {service.duration ? ` · ~${service.duration} min` : ''}
                     </p>
                     {service.description && (
-                      <p className="mt-1 text-sm text-muted">{service.description}</p>
+                      <p className="mt-1 text-xs text-ink-secondary">{service.description}</p>
                     )}
                   </div>
-                  <p className="shrink-0 text-sm font-medium text-ink">
+                  <p className="shrink-0 font-mono text-sm font-medium tabular-nums text-ink">
                     {formatPrice(service.price, service.pricingType)}
                   </p>
                 </li>
@@ -240,38 +254,43 @@ export default function ProviderDetailPage() {
           )}
 
           {/* Reviews */}
-          <h2 className="mt-10 text-lg font-semibold text-ink">Customer Reviews & Feedback</h2>
+          <h2 className="mt-10 text-lg font-medium text-ink">Customer reviews</h2>
           {reviews.length === 0 ? (
             <p className="mt-3 text-sm text-muted">No reviews yet for this provider.</p>
           ) : (
-            <ul className="mt-4 space-y-4">
+            <ul className="mt-4 space-y-3">
               {reviews.map((review) => (
-                <li key={review.id} className="rounded-xl border border-border bg-card p-4 shadow-xs">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <div className="h-8 w-8 rounded-full bg-brand/10 text-brand font-bold text-xs flex items-center justify-center">
+                <li
+                  key={review.id}
+                  className="rounded-xl border border-border bg-card p-5 card-rest"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface font-mono text-xs font-medium text-ink">
                         {review.customer?.name?.[0] || 'C'}
                       </div>
                       <div>
-                        <p className="text-sm font-semibold text-ink">
-                          {review.customer?.name || 'Verified Customer'}
+                        <p className="text-sm font-medium text-ink">
+                          {review.customer?.name || 'Verified customer'}
                         </p>
                         {review.booking?.service?.name && (
-                          <p className="text-xs text-muted">Service: {review.booking.service.name}</p>
+                          <p className="text-xs text-muted">
+                            {review.booking.service.name}
+                          </p>
                         )}
                       </div>
                     </div>
-                    <span className="flex items-center gap-1 text-xs font-semibold text-amber-500 bg-amber-50 px-2 py-1 rounded-md border border-amber-200">
-                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden />
+                    <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 font-mono text-xs font-medium tabular-nums text-amber-800">
+                      <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" strokeWidth={1.5} aria-hidden />
                       {review.rating} / 5
                     </span>
                   </div>
                   {review.comment && (
-                    <p className="mt-3 text-sm text-ink/90 italic bg-surface p-3 rounded-lg border border-border">
-                      "{review.comment}"
+                    <p className="mt-3 rounded-lg border border-border bg-surface p-3 text-sm text-ink-secondary leading-relaxed">
+                      {review.comment}
                     </p>
                   )}
-                  <p className="mt-2 text-xs text-muted text-right">
+                  <p className="mt-2 font-mono text-xs tabular-nums text-muted text-right">
                     {new Date(review.createdAt).toLocaleDateString('en-US', {
                       year: 'numeric',
                       month: 'short',
@@ -286,16 +305,16 @@ export default function ProviderDetailPage() {
 
         {/* Right: weekly hours */}
         <aside>
-          <h2 className="text-lg font-semibold text-ink">Weekly hours</h2>
+          <h2 className="text-lg font-medium text-ink">Weekly hours</h2>
           {(provider.availability || []).length === 0 ? (
             <p className="mt-3 text-sm text-muted">Schedule not published yet.</p>
           ) : (
-            <ul className="mt-3 space-y-2 text-sm text-muted">
+            <ul className="mt-4 divide-y divide-border rounded-xl border border-border bg-card px-4 text-sm text-ink-secondary">
               {provider.availability.map((slot) => (
-                <li key={slot.id} className="flex justify-between border-b border-border py-2">
+                <li key={slot.id} className="flex justify-between py-2.5">
                   <span className="capitalize">{slot.dayOfWeek.toLowerCase()}</span>
-                  <span className="flex items-center gap-1">
-                    <Clock className="h-3 w-3" aria-hidden />
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs tabular-nums text-ink">
+                    <Clock className="h-3.5 w-3.5 text-muted" strokeWidth={1.5} aria-hidden />
                     {slot.startTime}–{slot.endTime}
                   </span>
                 </li>
@@ -322,8 +341,6 @@ export default function ProviderDetailPage() {
   );
 }
 
-// ── BookingCard ────────────────────────────────────────────────────────────────
-
 function BookingCard({
   provider,
   activeServices,
@@ -338,19 +355,17 @@ function BookingCard({
   const pricingType = selectedService?.pricingType ?? 'STARTING_FROM';
 
   return (
-    <div className="rounded-xl border border-border bg-white p-5 shadow-sm">
-      {/* Price */}
+    <div className="rounded-xl border border-border-strong bg-card p-5 card-rest">
       <div className="mb-4 border-b border-border pb-4">
         <p className="text-xs text-muted">Starting from</p>
-        <p className="mt-0.5 text-xl font-semibold text-ink">
+        <p className="mt-0.5 font-mono text-xl font-medium tabular-nums text-ink">
           {startingFrom != null ? formatPrice(startingFrom, pricingType) : 'Price on request'}
         </p>
       </div>
 
-      {/* Service selector */}
       {activeServices.length > 1 && (
         <div className="mb-4">
-          <label htmlFor="service-select" className="mb-1.5 block text-xs font-medium text-muted">
+          <label htmlFor="service-select" className="mb-1.5 block text-xs font-medium text-ink">
             Select a service
           </label>
           <select
@@ -361,7 +376,7 @@ function BookingCard({
               onServiceChange(svc || null);
               onSlotSelect(null);
             }}
-            className="w-full rounded-md border border-border px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+            className="h-9 w-full rounded-lg border border-border-strong bg-card px-3 text-sm text-ink focus:border-brand focus:outline-none"
           >
             <option value="" disabled>
               Choose a service
@@ -375,10 +390,9 @@ function BookingCard({
         </div>
       )}
 
-      {/* Slot picker */}
       {activeServices.length > 0 && (
         <div className="mb-4">
-          <p className="mb-2 text-xs font-medium text-muted">Choose a time slot</p>
+          <p className="mb-2 text-xs font-medium text-ink">Choose a time slot</p>
           <SlotPicker
             providerId={provider.id}
             serviceId={selectedService?.id}
@@ -389,30 +403,29 @@ function BookingCard({
         </div>
       )}
 
-      {/* Book button */}
       {user ? (
         <button
           id="book-now-btn"
           type="button"
           onClick={onBook}
           disabled={!selectedSlot}
-          className="mt-2 inline-flex w-full items-center justify-center rounded-md bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
+          className="mt-2 inline-flex h-10 w-full items-center justify-center rounded-lg bg-brand px-4 text-sm font-medium text-[#fdfbf7] hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50 transition-colors duration-150"
         >
           {selectedSlot ? 'Book this slot' : 'Select a slot to book'}
         </button>
       ) : (
         <Link
           to="/login"
-          className="mt-2 inline-flex w-full items-center justify-center rounded-md bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-dark"
+          className="mt-2 inline-flex h-10 w-full items-center justify-center rounded-lg bg-brand px-4 text-sm font-medium text-[#fdfbf7] hover:bg-brand-dark transition-colors duration-150"
         >
           Sign in to book
         </Link>
       )}
 
       {!user && (
-        <p className="mt-2 text-center text-xs text-muted">
+        <p className="mt-2.5 text-center text-xs text-muted">
           New here?{' '}
-          <Link to="/register" className="text-brand hover:underline">
+          <Link to="/register" className="text-brand hover:underline font-medium">
             Create an account
           </Link>
         </p>

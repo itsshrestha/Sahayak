@@ -1,15 +1,13 @@
 import { useEffect, useState, useRef } from 'react';
-import { useSearchParams, useLocation, useNavigate } from 'react-router-dom';
-import { Send, MessageSquare, User, Check, CheckCheck, RefreshCw, ArrowLeft, Phone, Calendar } from 'lucide-react';
+import { useSearchParams, useLocation } from 'react-router-dom';
+import { Send, MessageSquare, RefreshCw } from 'lucide-react';
 import { getConversations, getMessages, sendMessage, startConversation } from '../api/messageApi';
 import { useAuth } from '../contexts/AuthContext';
-import EmptyState from '../components/EmptyState';
 
 export default function MessagesPage() {
   const { user } = useAuth();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const location = useLocation();
-  const navigate = useNavigate();
 
   const activeProviderId = searchParams.get('providerId') || location.state?.providerId;
 
@@ -29,7 +27,6 @@ export default function MessagesPage() {
     initChat();
   }, [activeProviderId]);
 
-  // Periodic polling for active conversation messages
   useEffect(() => {
     if (!activeConversation) return;
 
@@ -74,7 +71,7 @@ export default function MessagesPage() {
       if (!silent && res.conversation) {
         setActiveConversation(res.conversation);
       }
-    } catch (err) {
+    } catch {
       if (!silent) setError('Failed to load chat messages.');
     } finally {
       if (!silent) setLoadingMessages(false);
@@ -98,7 +95,6 @@ export default function MessagesPage() {
       const sentMsg = await sendMessage(activeConversation.id, bodyText);
       setMessages((prev) => [...prev, sentMsg]);
       scrollToBottom();
-      // refresh conversation list for latest message preview
       const updatedConvs = await getConversations();
       setConversations(updatedConvs);
     } catch (err) {
@@ -117,39 +113,47 @@ export default function MessagesPage() {
   if (loadingConversations) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-20 text-center">
-        <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+        <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-brand border-t-transparent" />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6">
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-6">
       <div className="mb-4">
-        <h1 className="text-2xl font-bold text-ink flex items-center gap-2">
-          <MessageSquare className="h-6 w-6 text-brand" /> Direct Messages & Service Chat
-        </h1>
-        <p className="text-xs text-muted mt-0.5">
-          Communicate directly with local service providers and customers regarding appointment details.
+        <h1 className="text-2xl font-medium text-ink">Messages</h1>
+        <p className="text-xs text-muted mt-1">
+          Coordinate appointment details directly with service providers and customers.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 h-[600px] rounded-xl border border-border bg-card shadow-sm overflow-hidden">
-        {/* Left Sidebar: Conversations List */}
-        <div className="md:col-span-4 border-r border-border flex flex-col h-full bg-surface/40">
+      {error && (
+        <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 md:grid-cols-12 h-[600px] rounded-xl border border-border-strong bg-card card-rest overflow-hidden">
+        {/* Conversations list */}
+        <div className="md:col-span-4 border-r border-border flex flex-col h-full bg-surface/50">
           <div className="p-4 border-b border-border flex items-center justify-between">
-            <h2 className="font-bold text-ink text-sm">Conversations ({conversations.length})</h2>
+            <h2 className="font-medium text-ink text-sm tabular-nums">
+              Conversations ({conversations.length})
+            </h2>
             <button
+              type="button"
               onClick={initChat}
-              className="p-1.5 text-muted hover:text-ink rounded-lg hover:bg-surface"
+              className="flex h-8 w-8 items-center justify-center text-muted hover:text-ink rounded-lg hover:bg-surface transition-colors duration-150"
               title="Refresh"
+              aria-label="Refresh conversations"
             >
-              <RefreshCw className="h-3.5 w-3.5" />
+              <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.5} />
             </button>
           </div>
 
           <div className="flex-1 overflow-y-auto divide-y divide-border no-scrollbar">
             {conversations.length === 0 ? (
-              <p className="p-6 text-center text-xs text-muted">No active conversations found.</p>
+              <p className="p-6 text-center text-xs text-muted">No active conversations</p>
             ) : (
               conversations.map((conv) => {
                 const isSelected = activeConversation?.id === conv.id;
@@ -164,20 +168,25 @@ export default function MessagesPage() {
                   <div
                     key={conv.id}
                     onClick={() => handleSelectConversation(conv)}
-                    className={`p-4 cursor-pointer transition-colors flex items-start gap-3 ${
-                      isSelected ? 'bg-brand/10 border-l-4 border-brand' : 'hover:bg-surface'
+                    className={`p-4 cursor-pointer transition-colors duration-150 flex items-start gap-3 ${
+                      isSelected
+                        ? 'bg-brand-soft border-l-2 border-brand'
+                        : 'hover:bg-surface'
                     }`}
                   >
-                    <div className="h-10 w-10 rounded-full bg-brand/10 text-brand font-bold flex items-center justify-center shrink-0 text-sm">
-                      {otherPartyName?.[0] || 'U'}
+                    <div className="h-9 w-9 rounded-lg border border-border bg-card text-ink font-mono font-medium flex items-center justify-center shrink-0 text-xs">
+                      {(otherPartyName || 'U').slice(0, 2).toUpperCase()}
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between">
-                        <p className="font-semibold text-ink text-sm truncate">{otherPartyName}</p>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="font-medium text-ink text-sm truncate">{otherPartyName}</p>
                         {lastMsg && (
-                          <span className="text-[10px] text-muted">
-                            {new Date(lastMsg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          <span className="font-mono text-xs tabular-nums text-muted shrink-0">
+                            {new Date(lastMsg.createdAt).toLocaleTimeString([], {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}
                           </span>
                         )}
                       </div>
@@ -192,41 +201,43 @@ export default function MessagesPage() {
           </div>
         </div>
 
-        {/* Right Area: Active Chat Window */}
+        {/* Active chat */}
         <div className="md:col-span-8 flex flex-col h-full bg-card">
           {activeConversation ? (
             <>
-              {/* Participant Header */}
-              <div className="p-4 border-b border-border flex items-center justify-between bg-surface/30">
+              <div className="p-4 border-b border-border flex items-center justify-between bg-card">
                 <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-full bg-brand/10 text-brand font-bold flex items-center justify-center">
-                    {(user?.role === 'PROVIDER'
-                      ? activeConversation.customer?.name
-                      : activeConversation.provider?.businessName)?.[0] || 'C'}
+                  <div className="h-9 w-9 rounded-lg border border-border bg-surface text-ink font-mono font-medium text-xs flex items-center justify-center">
+                    {(
+                      (user?.role === 'PROVIDER'
+                        ? activeConversation.customer?.name
+                        : activeConversation.provider?.businessName) || 'C'
+                    )
+                      .slice(0, 2)
+                      .toUpperCase()}
                   </div>
                   <div>
-                    <h3 className="font-bold text-ink text-sm">
+                    <h3 className="font-medium text-ink text-sm">
                       {user?.role === 'PROVIDER'
                         ? activeConversation.customer?.name
                         : activeConversation.provider?.businessName}
                     </h3>
                     <p className="text-xs text-muted">
-                      {user?.role === 'PROVIDER' ? 'Customer' : 'Service Provider'}
+                      {user?.role === 'PROVIDER' ? 'Customer' : 'Service provider'}
                     </p>
                   </div>
                 </div>
               </div>
 
-              {/* Message Thread */}
-              <div className="flex-1 p-4 overflow-y-auto space-y-4 no-scrollbar">
+              <div className="flex-1 p-4 overflow-y-auto space-y-4 no-scrollbar bg-canvas/40">
                 {loadingMessages ? (
                   <div className="py-10 text-center">
                     <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-brand border-t-transparent" />
                   </div>
                 ) : messages.length === 0 ? (
                   <div className="py-12 text-center text-xs text-muted">
-                    <p>No message history with this contact yet.</p>
-                    <p className="mt-1">Send a message below to start chatting!</p>
+                    <p>No message history yet.</p>
+                    <p className="mt-1">Send a message below to start the conversation.</p>
                   </div>
                 ) : (
                   messages.map((msg) => {
@@ -237,16 +248,19 @@ export default function MessagesPage() {
                         className={`flex flex-col ${isMine ? 'items-end' : 'items-start'}`}
                       >
                         <div
-                          className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm shadow-xs ${
+                          className={`max-w-[80%] rounded-xl px-4 py-2.5 text-sm ${
                             isMine
-                              ? 'bg-brand text-white rounded-br-none'
-                              : 'bg-surface text-ink border border-border rounded-bl-none'
+                              ? 'bg-brand text-[#fdfbf7] rounded-br-sm'
+                              : 'bg-card text-ink border border-border rounded-bl-sm'
                           }`}
                         >
                           <p className="whitespace-pre-wrap leading-relaxed">{msg.body}</p>
                         </div>
-                        <span className="text-[10px] text-muted mt-1 px-1">
-                          {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        <span className="font-mono text-xs tabular-nums text-muted mt-1 px-1">
+                          {new Date(msg.createdAt).toLocaleTimeString([], {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
                         </span>
                       </div>
                     );
@@ -255,31 +269,33 @@ export default function MessagesPage() {
                 <div ref={messagesEndRef} />
               </div>
 
-              {/* Send Form */}
-              <form onSubmit={handleSend} className="p-4 border-t border-border flex items-center gap-2 bg-card">
+              <form
+                onSubmit={handleSend}
+                className="p-4 border-t border-border flex items-center gap-2 bg-card"
+              >
                 <input
                   type="text"
                   value={messageInput}
                   onChange={(e) => setMessageInput(e.target.value)}
-                  placeholder="Type your message..."
-                  className="flex-1 rounded-lg border border-border px-4 py-2.5 text-sm text-ink bg-card focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                  placeholder="Write a message"
+                  className="h-10 flex-1 rounded-lg border border-border-strong px-3.5 text-sm text-ink bg-card placeholder:text-muted focus:border-brand focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={sending || !messageInput.trim()}
-                  className="rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand/90 transition-all disabled:opacity-50 flex items-center gap-1 shrink-0"
+                  className="h-10 rounded-lg bg-brand px-4 text-sm font-medium text-[#fdfbf7] hover:bg-brand-dark transition-colors duration-150 disabled:opacity-50 inline-flex items-center gap-1.5 shrink-0"
                 >
-                  <Send className="h-4 w-4" />
+                  <Send className="h-4 w-4" strokeWidth={1.5} />
                   <span className="hidden sm:inline">Send</span>
                 </button>
               </form>
             </>
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-muted">
-              <MessageSquare className="h-12 w-12 text-border mb-3" />
-              <p className="font-semibold text-ink text-base">Select a Conversation</p>
+              <MessageSquare className="h-10 w-10 text-border-strong mb-3" strokeWidth={1.5} />
+              <p className="font-medium text-ink text-base">Select a conversation</p>
               <p className="text-xs text-muted mt-1 max-w-sm">
-                Choose an existing chat contact from the sidebar or click "Message Provider" on any service listing.
+                Choose a thread from the list or select Message provider on any listing.
               </p>
             </div>
           )}

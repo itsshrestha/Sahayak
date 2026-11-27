@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Settings, Save, Shield, Percent, Bell, Wrench, CheckCircle2 } from 'lucide-react';
+import { Save, Shield, Percent, Wrench, CheckCircle2 } from 'lucide-react';
 
 export default function AdminSettingsPage() {
   const [commissionRate, setCommissionRate] = useState(10);
@@ -15,35 +15,33 @@ export default function AdminSettingsPage() {
   }
 
   return (
-    <div className="max-w-4xl space-y-6">
-      {/* Header */}
+    <div className="max-w-3xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-ink flex items-center gap-2">
-          <Settings className="h-6 w-6 text-brand" /> Platform System Settings
-        </h1>
+        <h1 className="text-2xl sm:text-3xl font-medium text-ink">System settings</h1>
         <p className="text-sm text-muted mt-1">
-          Configure global platform settings, service commission rates, and maintenance toggles.
+          Configure platform commission rates, verification rules, and maintenance state.
         </p>
       </div>
 
       {savedMessage && (
-        <div className="flex items-center gap-2 rounded-lg bg-emerald-50 border border-emerald-200 p-3 text-xs font-bold text-emerald-800 animate-fade-in">
-          <CheckCircle2 className="h-4 w-4 text-emerald-600" /> Platform settings saved successfully!
+        <div className="flex items-center gap-2 rounded-lg bg-[#eef7f0] border border-[#bbf7d0] p-3.5 text-xs font-medium text-[#15803d] animate-fade-in">
+          <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+          <span>Platform settings saved.</span>
         </div>
       )}
 
       <form onSubmit={handleSaveSettings} className="space-y-6">
         {/* Marketplace Fees */}
-        <div className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-4">
+        <div className="rounded-xl border border-border bg-card p-6 card-rest space-y-4">
           <div className="flex items-center gap-2 border-b border-border pb-3">
-            <Percent className="h-4 w-4 text-brand" />
-            <h2 className="text-sm font-bold text-ink">Commission & Financials</h2>
+            <Percent className="h-4 w-4 text-muted" strokeWidth={1.5} />
+            <h2 className="text-sm font-medium text-ink">Commission &amp; financials</h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-ink mb-1">
-                Platform Commission Fee (%)
+              <label className="block text-xs font-medium text-ink mb-1.5">
+                Platform commission fee (%)
               </label>
               <div className="relative">
                 <input
@@ -52,11 +50,13 @@ export default function AdminSettingsPage() {
                   max="50"
                   value={commissionRate}
                   onChange={(e) => setCommissionRate(Number(e.target.value))}
-                  className="w-full rounded-lg border border-border bg-card p-2.5 text-xs text-ink focus:border-brand focus:outline-none pr-8"
+                  className="h-10 w-full rounded-lg border border-border-strong bg-card px-3 pr-8 font-mono text-sm tabular-nums text-ink focus:border-brand focus:outline-none"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-muted">%</span>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-xs text-muted">
+                  %
+                </span>
               </div>
-              <p className="text-[11px] text-muted mt-1">
+              <p className="text-xs text-muted mt-1.5">
                 Deducted from completed provider booking payouts.
               </p>
             </div>
@@ -64,75 +64,81 @@ export default function AdminSettingsPage() {
         </div>
 
         {/* Verification & Approvals */}
-        <div className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-4">
+        <div className="rounded-xl border border-border bg-card p-6 card-rest space-y-4">
           <div className="flex items-center gap-2 border-b border-border pb-3">
-            <Shield className="h-4 w-4 text-emerald-600" />
-            <h2 className="text-sm font-bold text-ink">Verification & Security Rules</h2>
+            <Shield className="h-4 w-4 text-muted" strokeWidth={1.5} />
+            <h2 className="text-sm font-medium text-ink">Verification &amp; security rules</h2>
           </div>
 
-          <div className="space-y-4 text-xs">
-            <label className="flex items-center justify-between p-3 rounded-lg border border-border bg-surface/50 cursor-pointer">
+          <div className="space-y-3 text-sm">
+            <label className="flex items-center justify-between gap-4 p-3.5 rounded-lg border border-border bg-surface/60 cursor-pointer">
               <div>
-                <span className="font-semibold text-ink block">Auto-Approve Verification Requests</span>
-                <span className="text-muted text-[11px]">
-                  Automatically verify providers upon document upload without manual admin review.
+                <span className="font-medium text-ink block">
+                  Auto-approve verification requests
+                </span>
+                <span className="text-muted text-xs mt-0.5 block">
+                  Automatically verify providers upon document submission without manual review.
                 </span>
               </div>
               <input
                 type="checkbox"
                 checked={autoApprove}
                 onChange={(e) => setAutoApprove(e.target.checked)}
-                className="h-4 w-4 rounded border-border text-brand focus:ring-brand"
+                className="h-4 w-4 rounded border-border-strong accent-brand shrink-0"
               />
             </label>
 
-            <label className="flex items-center justify-between p-3 rounded-lg border border-border bg-surface/50 cursor-pointer">
+            <label className="flex items-center justify-between gap-4 p-3.5 rounded-lg border border-border bg-surface/60 cursor-pointer">
               <div>
-                <span className="font-semibold text-ink block">Email Notifications for New Verifications</span>
-                <span className="text-muted text-[11px]">
-                  Receive immediate admin email alerts when a provider submits credentials.
+                <span className="font-medium text-ink block">
+                  Email alerts for new verifications
+                </span>
+                <span className="text-muted text-xs mt-0.5 block">
+                  Receive admin email notifications when a provider submits credentials.
                 </span>
               </div>
               <input
                 type="checkbox"
                 checked={emailNotifications}
                 onChange={(e) => setEmailNotifications(e.target.checked)}
-                className="h-4 w-4 rounded border-border text-brand focus:ring-brand"
+                className="h-4 w-4 rounded border-border-strong accent-brand shrink-0"
               />
             </label>
           </div>
         </div>
 
         {/* Maintenance Controls */}
-        <div className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-4">
+        <div className="rounded-xl border border-border bg-card p-6 card-rest space-y-4">
           <div className="flex items-center gap-2 border-b border-border pb-3">
-            <Wrench className="h-4 w-4 text-amber-500" />
-            <h2 className="text-sm font-bold text-ink">System Maintenance</h2>
+            <Wrench className="h-4 w-4 text-muted" strokeWidth={1.5} />
+            <h2 className="text-sm font-medium text-ink">System maintenance</h2>
           </div>
 
-          <label className="flex items-center justify-between p-3 rounded-lg border border-amber-200 bg-amber-50/50 cursor-pointer">
+          <label className="flex items-center justify-between gap-4 p-3.5 rounded-lg border border-amber-200 bg-amber-50/70 cursor-pointer">
             <div>
-              <span className="font-semibold text-amber-900 block">System Maintenance Mode</span>
-              <span className="text-amber-700 text-[11px]">
-                Temporarily pause new customer booking requests for platform updates.
+              <span className="font-medium text-amber-900 text-sm block">
+                System maintenance mode
+              </span>
+              <span className="text-amber-800 text-xs mt-0.5 block">
+                Temporarily pause new customer booking requests during platform updates.
               </span>
             </div>
             <input
               type="checkbox"
               checked={maintenanceMode}
               onChange={(e) => setMaintenanceMode(e.target.checked)}
-              className="h-4 w-4 rounded border-amber-300 text-amber-600 focus:ring-amber-500"
+              className="h-4 w-4 rounded border-amber-300 accent-amber-700 shrink-0"
             />
           </label>
         </div>
 
-        {/* Submit */}
         <div className="flex items-center justify-end">
           <button
             type="submit"
-            className="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-xs font-semibold text-white hover:bg-brand/90 transition-all shadow-xs"
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand px-5 text-sm font-medium text-[#fdfbf7] hover:bg-brand-dark transition-colors duration-150"
           >
-            <Save className="h-4 w-4" /> Save System Settings
+            <Save className="h-4 w-4" strokeWidth={1.5} />
+            <span>Save system settings</span>
           </button>
         </div>
       </form>

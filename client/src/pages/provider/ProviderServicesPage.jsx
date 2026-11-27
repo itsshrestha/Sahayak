@@ -5,7 +5,7 @@ import { getCategories } from '../../api/categoryApi';
 import { createService, updateService, deleteService } from '../../api/serviceApi';
 import { formatPrice } from '../../utils/format';
 import { useAuth } from '../../contexts/AuthContext';
-import { Edit2, Trash2, Plus, Wrench, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
+import { Edit2, Trash2, Plus, CheckCircle2, AlertCircle, ArrowLeft } from 'lucide-react';
 
 const emptyProfile = {
   businessName: '',
@@ -31,7 +31,6 @@ export default function ProviderServicesPage() {
     phone: user?.phone || '',
   });
 
-  // Service form state (Create & Edit)
   const [serviceForm, setServiceForm] = useState({
     categoryId: '',
     name: '',
@@ -41,7 +40,6 @@ export default function ProviderServicesPage() {
     duration: '',
   });
 
-  // Edit Modal State
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [editingService, setEditingService] = useState(null);
   const [editForm, setEditForm] = useState({
@@ -93,7 +91,7 @@ export default function ProviderServicesPage() {
         yearsOfExperience: Number(profileForm.yearsOfExperience) || 0,
       });
       setProfile(res.data);
-      setMessage('Provider profile created successfully.');
+      setMessage('Provider profile created.');
     } catch (err) {
       setError(err.response?.data?.message || 'Could not create profile.');
     }
@@ -117,7 +115,7 @@ export default function ProviderServicesPage() {
         pricingType: 'STARTING_FROM',
         duration: '',
       });
-      setMessage('Service added successfully.');
+      setMessage('Service added.');
       await load();
     } catch (err) {
       setError(err.response?.data?.message || 'Could not add service.');
@@ -156,7 +154,7 @@ export default function ProviderServicesPage() {
         isActive: editForm.isActive,
       });
       setEditModalOpen(false);
-      setMessage(`Service "${editForm.name}" updated successfully.`);
+      setMessage(`Service "${editForm.name}" updated.`);
       await load();
     } catch (err) {
       alert(err.response?.data?.message || 'Could not update service.');
@@ -177,32 +175,43 @@ export default function ProviderServicesPage() {
   }
 
   if (loading) {
-    return <div className="mx-auto max-w-6xl px-4 py-10 text-sm text-muted">Loading services…</div>;
+    return (
+      <div className="py-20 text-center">
+        <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+      </div>
+    );
   }
+
+  const inputClass =
+    'h-10 w-full rounded-lg border border-border-strong bg-card px-3 text-sm text-ink placeholder:text-muted focus:border-brand focus:outline-none';
 
   if (!profile) {
     return (
-      <section className="mx-auto max-w-lg px-4 py-10 space-y-4">
+      <section className="mx-auto max-w-lg py-4 space-y-4">
         <div>
-          <h1 className="text-2xl font-bold text-ink">Create Provider Profile</h1>
-          <p className="mt-1 text-xs text-muted">
+          <h1 className="text-2xl font-medium text-ink">Create provider profile</h1>
+          <p className="mt-1 text-sm text-muted">
             Provide your business details to start listing services for customers.
           </p>
         </div>
 
-        {error && <p className="text-xs text-red-600 bg-red-50 p-3 rounded-md border border-red-200">{error}</p>}
+        {error && (
+          <p className="text-xs text-red-700 bg-red-50 p-3 rounded-lg border border-red-200">
+            {error}
+          </p>
+        )}
 
-        <form onSubmit={handleCreateProfile} className="space-y-3 border border-border bg-card p-5 rounded-xl">
+        <form onSubmit={handleCreateProfile} className="space-y-4 border border-border bg-card p-6 rounded-xl card-rest">
           {[
-            ['businessName', 'Business / Trading Name'],
+            ['businessName', 'Business or trading name'],
             ['phone', 'Phone number'],
             ['email', 'Business email'],
             ['province', 'Province'],
-            ['city', 'City / District'],
-            ['area', 'Area / Address'],
+            ['city', 'City or district'],
+            ['area', 'Area or address'],
           ].map(([key, label]) => (
             <div key={key}>
-              <label className="mb-1 block text-xs font-semibold text-ink" htmlFor={key}>
+              <label className="mb-1.5 block text-xs font-medium text-ink" htmlFor={key}>
                 {label}
               </label>
               <input
@@ -210,14 +219,14 @@ export default function ProviderServicesPage() {
                 required={key !== 'area'}
                 value={profileForm[key]}
                 onChange={(e) => setProfileForm((p) => ({ ...p, [key]: e.target.value }))}
-                className="w-full rounded-lg border border-border px-3 py-2 text-xs outline-none focus:border-brand"
+                className={inputClass}
               />
             </div>
           ))}
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-ink" htmlFor="years">
-              Years of Experience
+            <label className="mb-1.5 block text-xs font-medium text-ink" htmlFor="years">
+              Years of experience
             </label>
             <input
               id="years"
@@ -227,28 +236,28 @@ export default function ProviderServicesPage() {
               onChange={(e) =>
                 setProfileForm((p) => ({ ...p, yearsOfExperience: e.target.value }))
               }
-              className="w-full rounded-lg border border-border px-3 py-2 text-xs outline-none focus:border-brand"
+              className={`${inputClass} font-mono tabular-nums`}
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-ink" htmlFor="description">
-              Service Description
+            <label className="mb-1.5 block text-xs font-medium text-ink" htmlFor="description">
+              Service description
             </label>
             <textarea
               id="description"
               rows={3}
               value={profileForm.description}
               onChange={(e) => setProfileForm((p) => ({ ...p, description: e.target.value }))}
-              className="w-full rounded-lg border border-border px-3 py-2 text-xs outline-none focus:border-brand"
+              className="w-full rounded-lg border border-border-strong bg-card p-3 text-sm text-ink outline-none focus:border-brand"
             />
           </div>
 
           <button
             type="submit"
-            className="w-full rounded-lg bg-brand px-4 py-2.5 text-xs font-bold text-white hover:bg-brand-dark transition-colors"
+            className="h-10 w-full rounded-lg bg-brand px-4 text-sm font-medium text-[#fdfbf7] hover:bg-brand-dark transition-colors duration-150"
           >
-            Create Provider Profile
+            Create provider profile
           </button>
         </form>
       </section>
@@ -261,65 +270,71 @@ export default function ProviderServicesPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-ink flex items-center gap-2">
-            <Wrench className="h-6 w-6 text-emerald-600" /> Manage Services & Rates
-          </h1>
-          <p className="mt-1 text-xs text-muted">
-            {profile.businessName} · Verification status: <span className="font-bold text-ink">{profile.verificationStatus}</span>
+          <h1 className="text-2xl sm:text-3xl font-medium text-ink">Services &amp; rates</h1>
+          <p className="mt-1 text-sm text-muted">
+            {profile.businessName} · Verification:{' '}
+            <span className="font-medium text-ink">{profile.verificationStatus}</span>
           </p>
         </div>
 
         <Link
           to="/provider/dashboard"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-secondary hover:text-ink transition-colors duration-150"
         >
-          ← Return to Dashboard
+          <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
+          <span>Back to dashboard</span>
         </Link>
       </div>
 
       {message && (
-        <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-3 text-xs font-bold text-emerald-800 flex items-center gap-2">
-          <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" /> {message}
+        <div className="rounded-lg bg-[#eef7f0] border border-[#bbf7d0] p-3.5 text-xs font-medium text-[#15803d] flex items-center gap-2">
+          <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+          <span>{message}</span>
         </div>
       )}
 
       {error && (
-        <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-xs font-bold text-red-700 flex items-center gap-2">
-          <AlertCircle className="h-4 w-4 text-red-600 shrink-0" /> {error}
+        <div className="rounded-lg bg-red-50 border border-red-200 p-3.5 text-xs font-medium text-red-700 flex items-center gap-2">
+          <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+          <span>{error}</span>
         </div>
       )}
 
       {/* Services List */}
-      <div className="rounded-xl border border-border bg-card shadow-xs overflow-hidden">
-        <div className="p-4 border-b border-border bg-surface/50 flex items-center justify-between">
-          <h2 className="text-xs font-bold text-ink uppercase tracking-wider">
-            Your Active Offered Services ({services.length})
+      <div className="rounded-xl border border-border bg-card card-rest overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-border bg-surface/60 flex items-center justify-between">
+          <h2 className="text-sm font-medium text-ink tabular-nums">
+            Offered services ({services.length})
           </h2>
         </div>
 
         {services.length === 0 ? (
-          <div className="p-8 text-center text-muted text-xs">
-            No services listed yet. Fill out the form below to add your first service.
+          <div className="p-8 text-center text-muted text-sm">
+            No services listed yet. Add your first service below.
           </div>
         ) : (
           <div className="divide-y divide-border">
             {services.map((svc) => (
-              <div key={svc.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-surface/30 transition-colors">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <p className="font-bold text-ink text-sm">{svc.name}</p>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-brand/10 text-brand">
+              <div
+                key={svc.id}
+                className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-surface/40 transition-colors duration-150"
+              >
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-medium text-ink text-sm">{svc.name}</p>
+                    <span className="text-xs font-medium px-2 py-0.5 rounded-md border border-brand/20 bg-brand-soft text-brand-dark">
                       {svc.category?.name || 'Category'}
                     </span>
                     {svc.isActive === false && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-gray-100 text-gray-600">
+                      <span className="text-xs font-medium px-2 py-0.5 rounded-md border border-border bg-surface text-muted">
                         Inactive
                       </span>
                     )}
                   </div>
-                  {svc.description && <p className="text-xs text-muted">{svc.description}</p>}
-                  <p className="text-xs font-bold text-emerald-700">
-                    {formatPrice(svc.price, svc.pricingType)} {svc.duration ? `· ${svc.duration} mins` : ''}
+                  {svc.description && <p className="text-xs text-ink-secondary">{svc.description}</p>}
+                  <p className="font-mono text-xs font-medium tabular-nums text-brand">
+                    {formatPrice(svc.price, svc.pricingType)}
+                    {svc.duration ? ` · ${svc.duration} mins` : ''}
                   </p>
                 </div>
 
@@ -327,16 +342,18 @@ export default function ProviderServicesPage() {
                   <button
                     type="button"
                     onClick={() => handleOpenEditModal(svc)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-ink hover:bg-surface transition-colors"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border-strong bg-card px-3 text-xs font-medium text-ink hover:bg-surface transition-colors duration-150"
                   >
-                    <Edit2 className="h-3.5 w-3.5 text-brand" /> Edit
+                    <Edit2 className="h-3.5 w-3.5 text-muted" strokeWidth={1.5} />
+                    <span>Edit</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDeactivate(svc.id)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 transition-colors"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 text-xs font-medium text-red-700 hover:bg-red-100 transition-colors duration-150"
                   >
-                    <Trash2 className="h-3.5 w-3.5" /> Deactivate
+                    <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                    <span>Deactivate</span>
                   </button>
                 </div>
               </div>
@@ -346,20 +363,21 @@ export default function ProviderServicesPage() {
       </div>
 
       {/* Add New Service Form */}
-      <div className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-4">
-        <h2 className="text-sm font-bold text-ink flex items-center gap-2">
-          <Plus className="h-4 w-4 text-emerald-600" /> Add New Service
+      <div className="rounded-xl border border-border bg-card p-6 card-rest space-y-4">
+        <h2 className="text-base font-medium text-ink flex items-center gap-2">
+          <Plus className="h-4 w-4 text-brand" strokeWidth={1.5} />
+          <span>Add new service</span>
         </h2>
 
-        <form onSubmit={handleCreateService} className="space-y-3">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <form onSubmit={handleCreateService} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-ink mb-1">Select Category *</label>
+              <label className="block text-xs font-medium text-ink mb-1.5">Category</label>
               <select
                 required
                 value={serviceForm.categoryId}
                 onChange={(e) => setServiceForm((s) => ({ ...s, categoryId: e.target.value }))}
-                className="w-full rounded-lg border border-border bg-card p-2.5 text-xs text-ink focus:border-brand focus:outline-none"
+                className={inputClass}
               >
                 <option value="">Choose service category</option>
                 {categories.map((c) => (
@@ -371,48 +389,48 @@ export default function ProviderServicesPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-ink mb-1">Service Title *</label>
+              <label className="block text-xs font-medium text-ink mb-1.5">Service title</label>
               <input
                 required
-                placeholder="e.g. Electrical Fault Inspection"
+                placeholder="Electrical fault inspection"
                 value={serviceForm.name}
                 onChange={(e) => setServiceForm((s) => ({ ...s, name: e.target.value }))}
-                className="w-full rounded-lg border border-border bg-card p-2.5 text-xs text-ink focus:border-brand focus:outline-none"
+                className={inputClass}
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-ink mb-1">Service Description</label>
+            <label className="block text-xs font-medium text-ink mb-1.5">Description</label>
             <textarea
-              placeholder="Explain what is included in this service..."
+              placeholder="Explain what is included in this service"
               value={serviceForm.description}
               onChange={(e) => setServiceForm((s) => ({ ...s, description: e.target.value }))}
-              className="w-full rounded-lg border border-border bg-card p-2.5 text-xs text-ink focus:border-brand focus:outline-none"
+              className="w-full rounded-lg border border-border-strong bg-card p-3 text-sm text-ink placeholder:text-muted focus:border-brand focus:outline-none"
               rows={2}
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-ink mb-1">Price (NPR) *</label>
+              <label className="block text-xs font-medium text-ink mb-1.5">Price (NPR)</label>
               <input
                 required
                 type="number"
                 min="1"
-                placeholder="e.g. 1500"
+                placeholder="1500"
                 value={serviceForm.price}
                 onChange={(e) => setServiceForm((s) => ({ ...s, price: e.target.value }))}
-                className="w-full rounded-lg border border-border bg-card p-2.5 text-xs text-ink focus:border-brand focus:outline-none"
+                className={`${inputClass} font-mono tabular-nums`}
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-ink mb-1">Pricing Model</label>
+              <label className="block text-xs font-medium text-ink mb-1.5">Pricing model</label>
               <select
                 value={serviceForm.pricingType}
                 onChange={(e) => setServiceForm((s) => ({ ...s, pricingType: e.target.value }))}
-                className="w-full rounded-lg border border-border bg-card p-2.5 text-xs text-ink focus:border-brand focus:outline-none"
+                className={inputClass}
               >
                 <option value="STARTING_FROM">Starting from</option>
                 <option value="FIXED">Fixed price</option>
@@ -422,55 +440,55 @@ export default function ProviderServicesPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-ink mb-1">Estimated Duration (mins)</label>
+              <label className="block text-xs font-medium text-ink mb-1.5">
+                Estimated duration (mins)
+              </label>
               <input
                 type="number"
                 min="1"
-                placeholder="e.g. 60"
+                placeholder="60"
                 value={serviceForm.duration}
                 onChange={(e) => setServiceForm((s) => ({ ...s, duration: e.target.value }))}
-                className="w-full rounded-lg border border-border bg-card p-2.5 text-xs text-ink focus:border-brand focus:outline-none"
+                className={`${inputClass} font-mono tabular-nums`}
               />
             </div>
           </div>
 
           <button
             type="submit"
-            className="rounded-lg bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition-colors shadow-xs"
+            className="h-10 rounded-lg bg-brand px-5 text-sm font-medium text-[#fdfbf7] hover:bg-brand-dark transition-colors duration-150"
           >
-            Add Service Listing
+            Add service listing
           </button>
         </form>
       </div>
 
       {/* Edit Service Modal */}
       {editModalOpen && editingService && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
           <form
             onSubmit={handleSaveEditedService}
-            className="w-full max-w-md rounded-xl bg-card border border-border p-6 shadow-xl space-y-4"
+            className="w-full max-w-md rounded-xl bg-card border border-border-strong p-6 popover-shadow space-y-4"
           >
-            <h3 className="text-base font-bold text-ink flex items-center gap-2">
-              <Edit2 className="h-4 w-4 text-brand" /> Edit Service Details
-            </h3>
+            <h3 className="text-base font-semibold text-ink">Edit service details</h3>
 
             <div>
-              <label className="block text-xs font-semibold text-ink mb-1">Service Title *</label>
+              <label className="block text-xs font-medium text-ink mb-1.5">Service title</label>
               <input
                 required
                 value={editForm.name}
                 onChange={(e) => setEditForm((f) => ({ ...f, name: e.target.value }))}
-                className="w-full rounded-lg border border-border p-2.5 text-xs text-ink bg-card focus:border-brand focus:outline-none"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-ink mb-1">Category *</label>
+              <label className="block text-xs font-medium text-ink mb-1.5">Category</label>
               <select
                 required
                 value={editForm.categoryId}
                 onChange={(e) => setEditForm((f) => ({ ...f, categoryId: e.target.value }))}
-                className="w-full rounded-lg border border-border p-2.5 text-xs text-ink bg-card focus:border-brand focus:outline-none"
+                className={inputClass}
               >
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -481,34 +499,34 @@ export default function ProviderServicesPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-ink mb-1">Description</label>
+              <label className="block text-xs font-medium text-ink mb-1.5">Description</label>
               <textarea
                 rows={3}
                 value={editForm.description}
                 onChange={(e) => setEditForm((f) => ({ ...f, description: e.target.value }))}
-                className="w-full rounded-lg border border-border p-2.5 text-xs text-ink bg-card focus:border-brand focus:outline-none"
+                className="w-full rounded-lg border border-border-strong p-3 text-sm text-ink bg-card focus:border-brand focus:outline-none"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-ink mb-1">Price (NPR) *</label>
+                <label className="block text-xs font-medium text-ink mb-1.5">Price (NPR)</label>
                 <input
                   required
                   type="number"
                   min="1"
                   value={editForm.price}
                   onChange={(e) => setEditForm((f) => ({ ...f, price: e.target.value }))}
-                  className="w-full rounded-lg border border-border p-2.5 text-xs text-ink bg-card focus:border-brand focus:outline-none"
+                  className={`${inputClass} font-mono tabular-nums`}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-ink mb-1">Pricing Model</label>
+                <label className="block text-xs font-medium text-ink mb-1.5">Pricing model</label>
                 <select
                   value={editForm.pricingType}
                   onChange={(e) => setEditForm((f) => ({ ...f, pricingType: e.target.value }))}
-                  className="w-full rounded-lg border border-border p-2.5 text-xs text-ink bg-card focus:border-brand focus:outline-none"
+                  className={inputClass}
                 >
                   <option value="STARTING_FROM">Starting from</option>
                   <option value="FIXED">Fixed</option>
@@ -523,25 +541,27 @@ export default function ProviderServicesPage() {
                 type="checkbox"
                 checked={editForm.isActive}
                 onChange={(e) => setEditForm((f) => ({ ...f, isActive: e.target.checked }))}
-                className="h-4 w-4 rounded border-border text-brand focus:ring-brand"
+                className="h-4 w-4 rounded border-border-strong accent-brand"
               />
-              <span className="text-xs font-medium text-ink">Service is Active & Available for Booking</span>
+              <span className="text-xs font-medium text-ink">
+                Service is active and available for booking
+              </span>
             </label>
 
             <div className="flex items-center justify-end gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => setEditModalOpen(false)}
-                className="rounded-lg border border-border px-4 py-2 text-xs font-medium text-ink hover:bg-surface"
+                className="h-9 rounded-lg border border-border-strong bg-surface px-4 text-xs font-medium text-ink hover:bg-canvas transition-colors duration-150"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submittingEdit}
-                className="rounded-lg bg-brand px-4 py-2 text-xs font-bold text-white hover:bg-brand/90 disabled:opacity-60"
+                className="h-9 rounded-lg bg-brand px-4 text-xs font-medium text-[#fdfbf7] hover:bg-brand-dark disabled:opacity-60 transition-colors duration-150"
               >
-                {submittingEdit ? 'Saving…' : 'Save Changes'}
+                {submittingEdit ? 'Saving…' : 'Save changes'}
               </button>
             </div>
           </form>

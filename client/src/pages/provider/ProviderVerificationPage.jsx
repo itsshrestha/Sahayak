@@ -1,6 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BadgeCheck, ShieldAlert, Clock, AlertCircle, CheckCircle, FileText, Upload, ArrowLeft } from 'lucide-react';
+import {
+  BadgeCheck,
+  ShieldAlert,
+  Clock,
+  AlertCircle,
+  CheckCircle,
+  Upload,
+  ArrowLeft,
+} from 'lucide-react';
 import { getVerificationStatus, submitVerification } from '../../api/verificationApi';
 
 export default function ProviderVerificationPage() {
@@ -34,7 +42,7 @@ export default function ProviderVerificationPage() {
   async function handleSubmit(e) {
     e.preventDefault();
     if (!docUrlInput.trim()) {
-      setError('Please provide a document reference URL or document ID.');
+      setError('Please provide a document reference URL or registration number.');
       return;
     }
 
@@ -49,7 +57,7 @@ export default function ProviderVerificationPage() {
         notes: notesInput,
       });
 
-      setSuccessMessage('Verification documents submitted successfully! Admin review in progress.');
+      setSuccessMessage('Verification documents submitted for admin review.');
       fetchStatus();
     } catch (err) {
       setError(err.response?.data?.message || err.message || 'Failed to submit verification request.');
@@ -60,8 +68,8 @@ export default function ProviderVerificationPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-20 text-center">
-        <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+      <div className="py-20 text-center">
+        <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-brand border-t-transparent" />
       </div>
     );
   }
@@ -72,98 +80,99 @@ export default function ProviderVerificationPage() {
   const latestRequest = statusInfo?.latestRequest;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 space-y-8">
+    <div className="max-w-3xl space-y-6">
       <Link
         to="/provider/dashboard"
-        className="inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-ink"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-secondary hover:text-ink transition-colors duration-150"
       >
-        <ArrowLeft className="h-4 w-4" /> Back to Dashboard
+        <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
+        <span>Back to dashboard</span>
       </Link>
 
       <div>
-        <h1 className="text-2xl font-bold text-ink sm:text-3xl flex items-center gap-2">
-          <BadgeCheck className="h-7 w-7 text-brand" /> Provider Identity & Business Verification
+        <h1 className="text-2xl sm:text-3xl font-medium text-ink">
+          Identity &amp; business verification
         </h1>
         <p className="text-sm text-muted mt-1">
-          Verified providers earn an official badge, higher ranking in search match scores, and increased customer trust.
+          Verified providers receive the verified badge and higher visibility in search results.
         </p>
       </div>
 
       {successMessage && (
-        <div className="flex items-center justify-between rounded-lg bg-emerald-50 p-4 text-emerald-800 border border-emerald-200 text-sm font-medium">
-          <div className="flex items-center gap-2">
-            <CheckCircle className="h-5 w-5 text-emerald-600 shrink-0" />
-            <span>{successMessage}</span>
-          </div>
+        <div className="flex items-center gap-2 rounded-lg bg-[#eef7f0] p-4 text-[#15803d] border border-[#bbf7d0] text-sm font-medium">
+          <CheckCircle className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+          <span>{successMessage}</span>
         </div>
       )}
 
       {error && (
         <div className="flex items-center gap-3 rounded-lg bg-red-50 p-4 text-red-800 border border-red-200 text-sm font-medium">
-          <AlertCircle className="h-5 w-5 text-red-500 shrink-0" />
-          {error}
+          <AlertCircle className="h-4 w-4 text-red-600 shrink-0" strokeWidth={1.5} />
+          <span>{error}</span>
         </div>
       )}
 
-      {/* Status Card Banner */}
+      {/* Status Card */}
       {isVerified ? (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-6 text-emerald-900 space-y-2">
+        <div className="rounded-xl border border-brand/25 bg-brand-soft p-6 text-brand-dark space-y-2">
           <div className="flex items-center gap-2">
-            <BadgeCheck className="h-6 w-6 text-emerald-600 shrink-0" />
-            <h2 className="text-lg font-bold">Your Account is Officially Verified!</h2>
+            <BadgeCheck className="h-5 w-5 text-brand shrink-0" strokeWidth={1.5} />
+            <h2 className="text-base font-medium">Account verified</h2>
           </div>
-          <p className="text-sm text-emerald-800">
-            Congratulations! Your business documents have been reviewed and approved. Your profile displays the Verified Provider badge across all Nepal marketplace search results.
+          <p className="text-sm leading-relaxed">
+            Your business documents have been approved. Your profile displays the verified badge across Nepal marketplace listings.
           </p>
         </div>
       ) : vStatus === 'PENDING' && latestRequest ? (
-        <div className="rounded-xl border border-blue-200 bg-blue-50 p-6 text-blue-900 space-y-2">
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 text-amber-900 space-y-2">
           <div className="flex items-center gap-2">
-            <Clock className="h-6 w-6 text-blue-600 shrink-0" />
-            <h2 className="text-lg font-bold">Verification Application Pending Review</h2>
+            <Clock className="h-5 w-5 text-amber-700 shrink-0" strokeWidth={1.5} />
+            <h2 className="text-base font-medium">Verification pending review</h2>
           </div>
-          <p className="text-sm text-blue-800">
-            Your verification application submitted on{' '}
-            <span className="font-semibold">
+          <p className="text-sm text-amber-800">
+            Submitted on{' '}
+            <span className="font-mono font-medium tabular-nums">
               {new Date(latestRequest.createdAt).toLocaleDateString()}
-            </span>{' '}
-            is currently under admin evaluation. You will be notified once reviewed.
+            </span>
+            . You will be notified once the admin team finishes reviewing.
           </p>
         </div>
       ) : vStatus === 'REJECTED' ? (
         <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-red-900 space-y-2">
           <div className="flex items-center gap-2">
-            <ShieldAlert className="h-6 w-6 text-red-600 shrink-0" />
-            <h2 className="text-lg font-bold">Verification Request Needs Correction</h2>
+            <ShieldAlert className="h-5 w-5 text-red-600 shrink-0" strokeWidth={1.5} />
+            <h2 className="text-base font-medium">Verification request needs correction</h2>
           </div>
           <p className="text-sm text-red-800">
-            Reason for decline: <span className="font-semibold italic">"{rejectionReason || 'Documents could not be validated.'}"</span>
+            Reason: {rejectionReason || 'Documents could not be validated.'}
           </p>
-          <p className="text-xs text-red-700">Please re-verify your information and submit updated documents below.</p>
+          <p className="text-xs text-red-700">
+            Review your details and submit updated credentials below.
+          </p>
         </div>
       ) : (
-        <div className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-2">
-          <h2 className="text-lg font-bold text-ink">Submit Business Verification Credentials</h2>
+        <div className="rounded-xl border border-border bg-card p-6 card-rest space-y-1.5">
+          <h2 className="text-base font-medium text-ink">Submit verification credentials</h2>
           <p className="text-sm text-muted">
-            Provide official government registration or identification documents to verify your business.
+            Provide government registration or identification documents to verify your business.
           </p>
         </div>
       )}
 
-      {/* Verification Application Form (if not already verified) */}
+      {/* Submission form */}
       {!isVerified && (
-        <form onSubmit={handleSubmit} className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-6">
-          <h2 className="text-lg font-bold text-ink border-b border-border pb-3">
-            {vStatus === 'REJECTED' ? 'Resubmit Verification Document' : 'Document Submission Form'}
+        <form onSubmit={handleSubmit} className="rounded-xl border border-border bg-card p-6 card-rest space-y-5">
+          <h2 className="text-base font-medium text-ink border-b border-border pb-3">
+            {vStatus === 'REJECTED' ? 'Resubmit verification document' : 'Document submission'}
           </h2>
 
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-semibold text-ink mb-1">Select Document Type</label>
+              <label className="block text-xs font-medium text-ink mb-1.5">Document type</label>
               <select
                 value={docType}
                 onChange={(e) => setDocType(e.target.value)}
-                className="w-full rounded-md border border-border px-3 py-2 text-sm text-ink bg-card focus:border-brand focus:outline-none"
+                className="h-10 w-full rounded-lg border border-border-strong px-3 text-sm text-ink bg-card focus:border-brand focus:outline-none"
               >
                 <option value="citizenship">Nepali Citizenship Certificate (Nagarikta)</option>
                 <option value="pan">PAN / VAT Registration Certificate</option>
@@ -173,30 +182,32 @@ export default function ProviderVerificationPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-ink mb-1">
-                Document Identification / File URL Reference
+              <label className="block text-xs font-medium text-ink mb-1.5">
+                Document registration number or file link
               </label>
               <input
                 type="text"
                 value={docUrlInput}
                 onChange={(e) => setDocUrlInput(e.target.value)}
-                placeholder="e.g. Document Reg No. #4829102 or Cloud Storage Image Link"
-                className="w-full rounded-md border border-border px-3 py-2 text-sm text-ink bg-card focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                placeholder="Registration no. 4829102 or document URL"
+                className="h-10 w-full rounded-lg border border-border-strong px-3 text-sm text-ink bg-card placeholder:text-muted focus:border-brand focus:outline-none"
                 required
               />
-              <p className="text-xs text-muted mt-1">
-                Enter your official certificate registration number or a valid document image link for admin inspection.
+              <p className="text-xs text-muted mt-1.5">
+                Enter your certificate registration number or a link to your uploaded document.
               </p>
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-ink mb-1">Additional Notes for Reviewer (Optional)</label>
+              <label className="block text-xs font-medium text-ink mb-1.5">
+                Notes for reviewer (optional)
+              </label>
               <textarea
                 value={notesInput}
                 onChange={(e) => setNotesInput(e.target.value)}
                 rows={3}
-                placeholder="Mention issue details, issuing authority office, or registration year..."
-                className="w-full rounded-md border border-border px-3 py-2 text-sm text-ink bg-card focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                placeholder="Issuing district office or registration year"
+                className="w-full rounded-lg border border-border-strong p-3 text-sm text-ink bg-card placeholder:text-muted focus:border-brand focus:outline-none"
               />
             </div>
           </div>
@@ -204,10 +215,10 @@ export default function ProviderVerificationPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full sm:w-auto rounded-lg bg-brand px-6 py-2.5 text-sm font-semibold text-white hover:bg-brand/90 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+            className="h-10 w-full sm:w-auto rounded-lg bg-brand px-5 text-sm font-medium text-[#fdfbf7] hover:bg-brand-dark transition-colors duration-150 disabled:opacity-50 inline-flex items-center justify-center gap-2"
           >
-            <Upload className="h-4 w-4" />
-            {submitting ? 'Submitting Documents...' : 'Submit Verification Request'}
+            <Upload className="h-4 w-4" strokeWidth={1.5} />
+            <span>{submitting ? 'Submitting…' : 'Submit verification request'}</span>
           </button>
         </form>
       )}

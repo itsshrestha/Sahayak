@@ -1,12 +1,8 @@
 import { useState } from 'react';
 
-/**
- * Interactive SVG Horizontal/Vertical Bar Chart with rounded bars,
- * gradient fill, gridlines, hover highlights, and axis labels.
- */
 export default function BarChart({
   data = [],
-  title = 'Category Popularity',
+  title = 'Category breakdown',
   subtitle = '',
   horizontal = true,
   height = 240,
@@ -17,7 +13,7 @@ export default function BarChart({
   if (!data || data.length === 0) {
     return (
       <div className="rounded-xl border border-border bg-card p-6 text-center text-muted text-sm">
-        No data available.
+        No data available
       </div>
     );
   }
@@ -25,65 +21,63 @@ export default function BarChart({
   const maxVal = Math.max(...data.map((d) => Number(d.value) || 0), 10);
 
   return (
-    <div className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-4">
-      {/* Header */}
+    <div className="rounded-xl border border-border bg-card p-5 card-rest space-y-4">
       <div>
-        <h3 className="text-sm font-bold text-ink">{title}</h3>
-        {subtitle && <p className="text-xs text-muted">{subtitle}</p>}
+        <h3 className="text-sm font-semibold text-ink">{title}</h3>
+        {subtitle && <p className="text-xs text-muted mt-0.5">{subtitle}</p>}
       </div>
 
       {horizontal ? (
-        /* Horizontal Bars */
         <div className="space-y-3 py-1">
           {data.map((item, index) => {
             const val = Number(item.value) || 0;
             const pct = Math.min(100, Math.max(4, (val / maxVal) * 100));
             const isHovered = hoveredIndex === index;
-            const barColor = item.color || '#4f46e5';
+            const barColor = item.color || (index === 0 ? '#0f766e' : '#5e554a');
 
             return (
               <div
                 key={index}
-                className="space-y-1 cursor-pointer"
+                className="space-y-1.5 cursor-pointer"
                 onMouseEnter={() => setHoveredIndex(index)}
                 onMouseLeave={() => setHoveredIndex(null)}
               >
                 <div className="flex items-center justify-between text-xs">
-                  <span className={`font-medium text-ink truncate ${isHovered ? 'font-bold text-brand' : ''}`}>
+                  <span
+                    className={`truncate transition-colors duration-150 ${
+                      isHovered ? 'font-medium text-brand' : 'font-medium text-ink'
+                    }`}
+                  >
                     {item.label}
                   </span>
-                  <span className="font-bold text-ink shrink-0 ml-2">
-                    {valuePrefix}{val.toLocaleString()}
+                  <span className="font-mono font-medium tabular-nums text-ink shrink-0 ml-2">
+                    {valuePrefix}
+                    {val.toLocaleString()}
                   </span>
                 </div>
 
-                <div className="h-3.5 w-full rounded-full bg-surface overflow-hidden p-0.5">
+                <div className="h-2.5 w-full rounded-sm bg-surface overflow-hidden">
                   <div
-                    className="h-full rounded-full transition-all duration-300 relative"
+                    className="h-full rounded-sm transition-opacity duration-150"
                     style={{
                       width: `${pct}%`,
                       backgroundColor: barColor,
-                      opacity: hoveredIndex === null || isHovered ? 1 : 0.6,
+                      opacity: hoveredIndex === null || isHovered ? 1 : 0.45,
                     }}
-                  >
-                    {isHovered && (
-                      <div className="absolute inset-0 bg-white/20 rounded-full animate-pulse" />
-                    )}
-                  </div>
+                  />
                 </div>
               </div>
             );
           })}
         </div>
       ) : (
-        /* Vertical Bars */
         <div className="relative w-full pt-4" style={{ height }}>
           <div className="h-full flex items-end justify-between gap-3 pb-6 border-b border-border">
             {data.map((item, index) => {
               const val = Number(item.value) || 0;
               const pct = Math.min(100, Math.max(4, (val / maxVal) * 100));
               const isHovered = hoveredIndex === index;
-              const barColor = item.color || '#4f46e5';
+              const barColor = item.color || (index === 0 ? '#0f766e' : '#5e554a');
 
               return (
                 <div
@@ -93,25 +87,29 @@ export default function BarChart({
                   onMouseLeave={() => setHoveredIndex(null)}
                 >
                   <span
-                    className={`text-[10px] font-bold mb-1 transition-opacity ${
+                    className={`font-mono text-[11px] font-medium tabular-nums mb-1 transition-opacity duration-150 ${
                       isHovered ? 'opacity-100 text-brand' : 'opacity-0 group-hover:opacity-100 text-muted'
                     }`}
                   >
-                    {valuePrefix}{val}
+                    {valuePrefix}
+                    {val}
                   </span>
 
-                  <div className="w-full max-w-[40px] bg-surface rounded-t-lg overflow-hidden flex flex-col justify-end" style={{ height: '100%' }}>
+                  <div
+                    className="w-full max-w-[40px] bg-surface rounded-t-md overflow-hidden flex flex-col justify-end"
+                    style={{ height: '100%' }}
+                  >
                     <div
-                      className="w-full rounded-t-lg transition-all duration-300"
+                      className="w-full rounded-t-md transition-opacity duration-150"
                       style={{
                         height: `${pct}%`,
                         backgroundColor: barColor,
-                        opacity: hoveredIndex === null || isHovered ? 1 : 0.6,
+                        opacity: hoveredIndex === null || isHovered ? 1 : 0.45,
                       }}
                     />
                   </div>
 
-                  <span className="text-[10px] font-medium text-muted mt-2 truncate w-full text-center">
+                  <span className="text-[11px] font-mono text-muted mt-2 truncate w-full text-center">
                     {item.label}
                   </span>
                 </div>

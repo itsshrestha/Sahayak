@@ -30,64 +30,66 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <section className="mx-auto max-w-md px-4 py-16">
-      <h1 className="text-2xl font-semibold tracking-tight text-ink">Reset password</h1>
-      <p className="mt-2 text-sm text-muted">
-        Enter your email and we&apos;ll send reset instructions.
-      </p>
+    <section className="mx-auto max-w-md px-4 sm:px-6 py-16">
+      <div className="rounded-xl border border-border bg-card p-6 sm:p-8 card-rest">
+        <h1 className="text-2xl font-medium text-ink">Reset password</h1>
+        <p className="mt-2 text-sm text-ink-secondary">
+          Enter your email to receive reset instructions.
+        </p>
 
-      <form onSubmit={handleSubmit} className="mt-8 space-y-4">
-        {error && (
-          <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-            {error}
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          {error && (
+            <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
+              {error}
+            </div>
+          )}
+          {message && (
+            <div className="rounded-lg border border-brand/25 bg-brand-soft px-3 py-2.5 text-sm text-brand-dark">
+              {message}
+            </div>
+          )}
+
+          <div>
+            <label htmlFor="email" className="mb-1.5 block text-xs font-medium text-ink">
+              Email
+            </label>
+            <input
+              id="email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="h-10 w-full rounded-lg border border-border-strong bg-card px-3 text-sm text-ink outline-none focus:border-brand"
+            />
           </div>
-        )}
-        {message && (
-          <div className="rounded-md border border-teal-200 bg-teal-50 px-3 py-2 text-sm text-teal-800">
-            {message}
-          </div>
-        )}
 
-        <div>
-          <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-ink">
-            Email
-          </label>
-          <input
-            id="email"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-md border border-border px-3 py-2.5 text-sm outline-none focus:border-brand"
-          />
-        </div>
-
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full rounded-md bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-60"
-        >
-          {submitting ? 'Sending…' : 'Send reset link'}
-        </button>
-      </form>
-
-      {devToken && (
-        <p className="mt-4 break-all rounded-md border border-border bg-surface p-3 text-xs text-muted">
-          Dev reset token:{' '}
-          <Link
-            to={`/reset-password?token=${devToken}`}
-            className="font-medium text-brand hover:underline"
+          <button
+            type="submit"
+            disabled={submitting}
+            className="h-10 w-full rounded-lg bg-brand px-4 text-sm font-medium text-[#fdfbf7] hover:bg-brand-dark disabled:opacity-60 transition-colors duration-150"
           >
-            Continue to reset
+            {submitting ? 'Sending…' : 'Send reset link'}
+          </button>
+        </form>
+
+        {devToken && (
+          <p className="mt-4 break-all rounded-lg border border-border bg-surface p-3 font-mono text-xs text-muted">
+            Dev reset token:{' '}
+            <Link
+              to={`/reset-password?token=${devToken}`}
+              className="font-sans font-medium text-brand hover:underline"
+            >
+              Continue to reset
+            </Link>
+          </p>
+        )}
+
+        <p className="mt-6 text-center text-sm text-muted">
+          <Link to="/login" className="font-medium text-brand hover:underline">
+            Back to sign in
           </Link>
         </p>
-      )}
-
-      <p className="mt-6 text-center text-sm text-muted">
-        <Link to="/login" className="text-brand hover:underline">
-          Back to sign in
-        </Link>
-      </p>
+      </div>
     </section>
   );
 }

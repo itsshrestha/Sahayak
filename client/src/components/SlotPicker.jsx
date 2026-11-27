@@ -2,8 +2,6 @@ import { useState, useEffect, useCallback } from 'react';
 import { ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 import { getAvailableSlots } from '../api/availabilityApi';
 
-// ── Helpers ──────────────────────────────────────────────────────────────────
-
 function addDays(date, n) {
   const d = new Date(date);
   d.setUTCDate(d.getUTCDate() + n);
@@ -33,23 +31,12 @@ function formatTime(time) {
 
 const TODAY = toDateString(new Date());
 
-// ── Component ─────────────────────────────────────────────────────────────────
-
-/**
- * SlotPicker lets customers browse a provider's available time slots by date.
- *
- * Props:
- *  - providerId: string
- *  - serviceId?: string  (narrows duration from service)
- *  - duration?: number   (minutes, fallback when no service)
- *  - onSlotSelect?: (slot: { date, startTime, endTime }) => void
- *  - selectedSlot?: { date, startTime, endTime } | null
- */
 export default function SlotPicker({
   providerId,
   serviceId,
   duration = 60,
   onSlotSelect,
+  onSelectSlot,
   selectedSlot,
 }) {
   const [currentDate, setCurrentDate] = useState(TODAY);
@@ -57,6 +44,8 @@ export default function SlotPicker({
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  const handleSelect = onSlotSelect || onSelectSlot;
 
   const loadSlots = useCallback(
     async (date) => {
@@ -105,20 +94,20 @@ export default function SlotPicker({
           onClick={goPrev}
           disabled={currentDate <= TODAY}
           aria-label="Previous day"
-          className="rounded-md p-1.5 text-muted hover:bg-surface disabled:opacity-30"
+          className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-ink-secondary hover:text-ink disabled:opacity-30 transition-colors duration-150"
         >
-          <ChevronLeft className="h-4 w-4" aria-hidden />
+          <ChevronLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
         </button>
 
-        <p className="text-sm font-medium text-ink">{formatDay(currentDate)}</p>
+        <p className="text-sm font-medium text-ink tabular-nums">{formatDay(currentDate)}</p>
 
         <button
           type="button"
           onClick={goNext}
           aria-label="Next day"
-          className="rounded-md p-1.5 text-muted hover:bg-surface"
+          className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-ink-secondary hover:text-ink transition-colors duration-150"
         >
-          <ChevronRight className="h-4 w-4" aria-hidden />
+          <ChevronRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
         </button>
       </div>
 
@@ -130,13 +119,13 @@ export default function SlotPicker({
       )}
 
       {!loading && error && (
-        <p className="py-4 text-center text-xs text-red-600">{error}</p>
+        <p className="py-4 text-center text-xs text-red-700">{error}</p>
       )}
 
       {!loading && !error && slots.length === 0 && (
-        <div className="rounded-lg border border-dashed border-border bg-surface px-4 py-6 text-center">
-          <Clock className="mx-auto mb-2 h-5 w-5 text-muted" aria-hidden />
-          <p className="text-sm text-muted">{message || 'No available slots on this day.'}</p>
+        <div className="rounded-lg border border-dashed border-border-strong bg-surface px-4 py-6 text-center">
+          <Clock className="mx-auto mb-2 h-4 w-4 text-muted" strokeWidth={1.5} aria-hidden />
+          <p className="text-sm text-muted">{message || 'No available slots on this day'}</p>
         </div>
       )}
 
@@ -152,16 +141,16 @@ export default function SlotPicker({
                 key={`${slot.startTime}-${slot.endTime}`}
                 type="button"
                 onClick={() =>
-                  onSlotSelect?.({
+                  handleSelect?.({
                     date: currentDate,
                     startTime: slot.startTime,
                     endTime: slot.endTime,
                   })
                 }
-                className={`rounded-md border px-3 py-2 text-center text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1 ${
+                className={`h-9 rounded-lg border px-3 text-center font-mono text-xs font-medium tabular-nums transition-colors duration-150 ${
                   isSelected
-                    ? 'border-brand bg-brand text-white'
-                    : 'border-border bg-white text-ink hover:border-brand hover:bg-brand/5'
+                    ? 'border-brand bg-brand text-[#fdfbf7]'
+                    : 'border-border-strong bg-card text-ink hover:border-brand hover:bg-brand-soft'
                 }`}
                 aria-pressed={isSelected}
               >
@@ -174,7 +163,7 @@ export default function SlotPicker({
 
       {/* Selected slot summary */}
       {selectedSlot && selectedSlot.date === currentDate && (
-        <p className="mt-3 text-center text-xs text-muted">
+        <p className="mt-3 text-center text-xs text-muted tabular-nums">
           Selected:{' '}
           <span className="font-medium text-ink">
             {formatDay(selectedSlot.date)}, {formatTime(selectedSlot.startTime)}–

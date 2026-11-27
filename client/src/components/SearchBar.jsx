@@ -38,12 +38,14 @@ export default function SearchBar({
   return (
     <form
       onSubmit={handleSubmit}
-      className={`flex flex-col gap-3 sm:flex-row ${compact ? '' : 'rounded-lg border border-border bg-surface p-4 sm:p-5'}`}
+      className={`flex flex-col gap-3 sm:flex-row ${
+        compact ? '' : 'rounded-xl border border-border bg-surface p-4 sm:p-5'
+      }`}
     >
       <div className="flex-1">
         {!compact && (
           <label htmlFor="search-service" className="mb-1.5 block text-sm font-medium text-ink">
-            What service do you need?
+            Service needed
           </label>
         )}
         <input
@@ -51,8 +53,8 @@ export default function SearchBar({
           list="category-suggestions"
           value={service}
           onChange={(e) => setService(e.target.value)}
-          placeholder="Electrician, plumber, tutor…"
-          className="w-full rounded-md border border-border bg-white px-3 py-2.5 text-sm outline-none focus:border-brand"
+          placeholder="Electrician, plumber, tutor"
+          className="h-10 w-full rounded-lg border border-border-strong bg-card px-3 text-sm text-ink placeholder:text-muted outline-none focus:border-brand"
         />
         <datalist id="category-suggestions">
           {categories.map((c) => (
@@ -64,7 +66,7 @@ export default function SearchBar({
       <div className="sm:w-44">
         {!compact && (
           <label htmlFor="search-city" className="mb-1.5 block text-sm font-medium text-ink">
-            Where?
+            City
           </label>
         )}
         <input
@@ -73,7 +75,7 @@ export default function SearchBar({
           value={city}
           onChange={(e) => setCity(e.target.value)}
           placeholder="City"
-          className="w-full rounded-md border border-border bg-white px-3 py-2.5 text-sm outline-none focus:border-brand"
+          className="h-10 w-full rounded-lg border border-border-strong bg-card px-3 text-sm text-ink placeholder:text-muted outline-none focus:border-brand"
         />
         <datalist id="city-suggestions">
           {cityOptions.map((c) => (
@@ -85,7 +87,7 @@ export default function SearchBar({
       <div className={compact ? '' : 'sm:self-end'}>
         <button
           type="submit"
-          className="w-full rounded-md bg-brand px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-dark sm:w-auto"
+          className="h-10 w-full rounded-lg bg-brand px-5 text-sm font-medium text-[#fdfbf7] hover:bg-brand-dark transition-colors duration-150 active:scale-[0.98] sm:w-auto"
         >
           Search
         </button>

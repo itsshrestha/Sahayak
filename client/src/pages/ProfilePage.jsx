@@ -17,7 +17,7 @@ export default function ProfilePage() {
 
     try {
       await updateProfile({ fullName, phone: phone || null });
-      setMessage('Profile updated successfully.');
+      setMessage('Profile updated.');
     } catch (err) {
       setError(err.response?.data?.message || 'Could not update profile.');
     } finally {
@@ -26,58 +26,60 @@ export default function ProfilePage() {
   }
 
   return (
-    <section className="mx-auto max-w-lg px-4 py-10">
-      <h1 className="text-2xl font-semibold tracking-tight text-ink">Your profile</h1>
-      <p className="mt-2 text-sm text-muted">
-        Signed in as {user?.email} · {user?.role}
-      </p>
+    <section className="mx-auto max-w-lg px-4 sm:px-6 py-10">
+      <div className="rounded-xl border border-border bg-card p-6 sm:p-8 card-rest">
+        <h1 className="text-2xl font-medium text-ink">Profile</h1>
+        <p className="mt-1.5 text-sm text-muted">
+          Signed in as <span className="text-ink-secondary">{user?.email}</span> · {user?.role?.toLowerCase()}
+        </p>
 
-      <form onSubmit={handleSubmit} className="mt-8 space-y-4">
-        {message && (
-          <div className="rounded-md border border-teal-200 bg-teal-50 px-3 py-2 text-sm text-teal-800">
-            {message}
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          {message && (
+            <div className="rounded-lg border border-brand/25 bg-brand-soft px-3 py-2.5 text-sm text-brand-dark">
+              {message}
+            </div>
+          )}
+          {error && (
+            <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
+              {error}
+            </div>
+          )}
+
+          <div>
+            <label htmlFor="fullName" className="mb-1.5 block text-xs font-medium text-ink">
+              Full name
+            </label>
+            <input
+              id="fullName"
+              required
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              className="h-10 w-full rounded-lg border border-border-strong bg-card px-3 text-sm text-ink outline-none focus:border-brand"
+            />
           </div>
-        )}
-        {error && (
-          <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-            {error}
+
+          <div>
+            <label htmlFor="phone" className="mb-1.5 block text-xs font-medium text-ink">
+              Phone
+            </label>
+            <input
+              id="phone"
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              className="h-10 w-full rounded-lg border border-border-strong bg-card px-3 font-mono text-sm tabular-nums text-ink outline-none focus:border-brand"
+            />
           </div>
-        )}
 
-        <div>
-          <label htmlFor="fullName" className="mb-1.5 block text-sm font-medium text-ink">
-            Full name
-          </label>
-          <input
-            id="fullName"
-            required
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            className="w-full rounded-md border border-border px-3 py-2.5 text-sm outline-none focus:border-brand"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="phone" className="mb-1.5 block text-sm font-medium text-ink">
-            Phone
-          </label>
-          <input
-            id="phone"
-            type="tel"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            className="w-full rounded-md border border-border px-3 py-2.5 text-sm outline-none focus:border-brand"
-          />
-        </div>
-
-        <button
-          type="submit"
-          disabled={submitting}
-          className="rounded-md bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-60"
-        >
-          {submitting ? 'Saving…' : 'Save changes'}
-        </button>
-      </form>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="h-10 rounded-lg bg-brand px-5 text-sm font-medium text-[#fdfbf7] hover:bg-brand-dark disabled:opacity-60 transition-colors duration-150"
+          >
+            {submitting ? 'Saving…' : 'Save changes'}
+          </button>
+        </form>
+      </div>
     </section>
   );
 }

@@ -36,19 +36,21 @@ export default function ServicesPage() {
   const active = categories.find((c) => c.slug === categorySlug);
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="text-2xl font-semibold tracking-tight text-ink">
+    <section className="mx-auto max-w-6xl px-4 sm:px-6 py-10">
+      <h1 className="text-2xl sm:text-3xl font-medium text-ink">
         {active ? active.name : 'Services'}
       </h1>
-      <p className="mt-2 text-sm text-muted">
+      <p className="mt-2 text-sm text-ink-secondary">
         {active?.description || 'Browse service categories and find local professionals.'}
       </p>
 
-      <div className="mt-6 flex gap-2 overflow-x-auto pb-2">
+      <div className="mt-6 flex gap-2 overflow-x-auto pb-2 no-scrollbar">
         <Link
           to="/services"
-          className={`shrink-0 rounded-md px-3 py-1.5 text-sm ${
-            !categorySlug ? 'bg-brand text-white' : 'border border-border text-muted'
+          className={`shrink-0 inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium transition-colors duration-150 ${
+            !categorySlug
+              ? 'bg-brand text-[#fdfbf7]'
+              : 'border border-border bg-card text-ink-secondary hover:text-ink hover:bg-surface'
           }`}
         >
           All
@@ -57,8 +59,10 @@ export default function ServicesPage() {
           <Link
             key={c.id}
             to={`/services/${c.slug}`}
-            className={`shrink-0 rounded-md px-3 py-1.5 text-sm ${
-              categorySlug === c.slug ? 'bg-brand text-white' : 'border border-border text-muted'
+            className={`shrink-0 inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium transition-colors duration-150 ${
+              categorySlug === c.slug
+                ? 'bg-brand text-[#fdfbf7]'
+                : 'border border-border bg-card text-ink-secondary hover:text-ink hover:bg-surface'
             }`}
           >
             {c.name}
@@ -69,11 +73,11 @@ export default function ServicesPage() {
       <div className="mt-8">
         {loading && <SkeletonGrid />}
         {!loading && error && (
-          <EmptyState title="Something went wrong." description={error} />
+          <EmptyState title="Unable to load services" description={error} />
         )}
         {!loading && !error && providers.length === 0 && (
           <EmptyState
-            title="No providers in this category yet."
+            title="No providers in this category yet"
             description="Try another category or search nearby cities."
             action={
               <Link to="/providers" className="text-sm font-medium text-brand hover:underline">

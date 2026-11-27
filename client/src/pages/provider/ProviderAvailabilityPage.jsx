@@ -7,8 +7,6 @@ import {
   removeBlockedDate,
 } from '../../api/availabilityApi';
 
-// ── Constants ─────────────────────────────────────────────────────────────────
-
 const DAYS = [
   { key: 'MONDAY', label: 'Monday' },
   { key: 'TUESDAY', label: 'Tuesday' },
@@ -46,13 +44,9 @@ function buildDefaultSchedule(existingWindows) {
   });
 }
 
-// ── Time validation helper ───────────────────────────────────────────────────
-
 function isValidTimeRange(start, end) {
   return start < end;
 }
-
-// ── Sub-components ───────────────────────────────────────────────────────────
 
 function Toast({ message, type = 'success', onDismiss }) {
   useEffect(() => {
@@ -61,18 +55,18 @@ function Toast({ message, type = 'success', onDismiss }) {
   }, [onDismiss]);
 
   const base =
-    'fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-lg border px-4 py-3 text-sm shadow-lg transition-all duration-300';
+    'fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-lg border px-4 py-3 text-sm popover-shadow transition-opacity duration-200';
   const variants = {
-    success: 'bg-white border-green-200 text-green-800',
-    error: 'bg-white border-red-200 text-red-700',
+    success: 'bg-card border-[#bbf7d0] text-[#15803d]',
+    error: 'bg-card border-red-200 text-red-700',
   };
 
   return (
     <div className={`${base} ${variants[type]}`} role="alert">
       {type === 'success' ? (
-        <Check className="h-4 w-4 shrink-0 text-green-500" aria-hidden />
+        <Check className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden />
       ) : (
-        <AlertCircle className="h-4 w-4 shrink-0 text-red-500" aria-hidden />
+        <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden />
       )}
       <span>{message}</span>
     </div>
@@ -84,11 +78,10 @@ function DayRow({ row, onChange }) {
 
   return (
     <div
-      className={`flex flex-col gap-3 rounded-lg border px-4 py-4 transition-colors sm:flex-row sm:items-center ${
-        row.enabled ? 'border-border bg-white' : 'border-border bg-surface'
+      className={`flex flex-col gap-3 rounded-xl border px-4 py-3.5 transition-colors duration-150 sm:flex-row sm:items-center ${
+        row.enabled ? 'border-border-strong bg-card' : 'border-border bg-surface/60'
       }`}
     >
-      {/* Toggle + label */}
       <label className="flex w-36 shrink-0 cursor-pointer select-none items-center gap-3">
         <button
           type="button"
@@ -96,26 +89,23 @@ function DayRow({ row, onChange }) {
           aria-checked={row.enabled}
           aria-label={`Toggle ${row.label}`}
           onClick={() => onChange({ ...row, enabled: !row.enabled })}
-          className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${
-            row.enabled ? 'bg-brand' : 'bg-gray-200'
+          className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors duration-150 ${
+            row.enabled ? 'bg-brand' : 'bg-border-strong'
           }`}
         >
           <span
-            className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+            className={`inline-block h-3.5 w-3.5 transform rounded-full bg-card transition-transform duration-150 ${
               row.enabled ? 'translate-x-4' : 'translate-x-1'
             }`}
           />
         </button>
-        <span
-          className={`text-sm font-medium ${row.enabled ? 'text-ink' : 'text-muted'}`}
-        >
+        <span className={`text-sm font-medium ${row.enabled ? 'text-ink' : 'text-muted'}`}>
           {row.label}
         </span>
       </label>
 
-      {/* Time pickers */}
       {row.enabled ? (
-        <div className="flex flex-1 items-center gap-3">
+        <div className="flex flex-1 flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
             <label htmlFor={`start-${row.day}`} className="sr-only">
               Start time for {row.label}
@@ -125,7 +115,7 @@ function DayRow({ row, onChange }) {
               type="time"
               value={row.startTime}
               onChange={(e) => onChange({ ...row, startTime: e.target.value })}
-              className="rounded-md border border-border px-3 py-1.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+              className="h-9 rounded-lg border border-border-strong bg-card px-3 font-mono text-sm tabular-nums text-ink focus:border-brand focus:outline-none"
             />
           </div>
           <span className="text-xs text-muted">to</span>
@@ -138,11 +128,11 @@ function DayRow({ row, onChange }) {
               type="time"
               value={row.endTime}
               onChange={(e) => onChange({ ...row, endTime: e.target.value })}
-              className="rounded-md border border-border px-3 py-1.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+              className="h-9 rounded-lg border border-border-strong bg-card px-3 font-mono text-sm tabular-nums text-ink focus:border-brand focus:outline-none"
             />
           </div>
           {timeError && (
-            <p className="text-xs text-red-600">End time must be after start time.</p>
+            <p className="text-xs text-red-700">End time must be after start time.</p>
           )}
         </div>
       ) : (
@@ -162,32 +152,30 @@ function BlockedDateRow({ item, onRemove }) {
   }
 
   return (
-    <div className="flex items-center justify-between rounded-lg border border-border bg-white px-4 py-3">
+    <div className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3">
       <div>
-        <p className="text-sm font-medium text-ink">{item.date}</p>
+        <p className="font-mono text-sm font-medium tabular-nums text-ink">{item.date}</p>
         {item.startTime && item.endTime ? (
-          <p className="text-xs text-muted">
+          <p className="font-mono text-xs tabular-nums text-muted">
             {item.startTime}–{item.endTime}
           </p>
         ) : (
           <p className="text-xs text-muted">Full day</p>
         )}
-        {item.reason && <p className="mt-0.5 text-xs text-muted italic">{item.reason}</p>}
+        {item.reason && <p className="mt-0.5 text-xs text-ink-secondary">{item.reason}</p>}
       </div>
       <button
         type="button"
         onClick={handleRemove}
         disabled={removing}
         aria-label={`Remove blocked date ${item.date}`}
-        className="ml-4 shrink-0 rounded-md p-1.5 text-muted hover:bg-surface hover:text-red-600 disabled:opacity-50"
+        className="ml-4 shrink-0 flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-red-50 hover:text-red-700 disabled:opacity-50 transition-colors duration-150"
       >
-        <Trash2 className="h-4 w-4" aria-hidden />
+        <Trash2 className="h-4 w-4" strokeWidth={1.5} aria-hidden />
       </button>
     </div>
   );
 }
-
-// ── Add Blocked Date Form ─────────────────────────────────────────────────────
 
 function AddBlockedDateForm({ onAdd }) {
   const today = new Date().toISOString().slice(0, 10);
@@ -227,9 +215,7 @@ function AddBlockedDateForm({ onAdd }) {
       const payload = {
         date: form.date,
         reason: form.reason || undefined,
-        ...(form.isPartial
-          ? { startTime: form.startTime, endTime: form.endTime }
-          : {}),
+        ...(form.isPartial ? { startTime: form.startTime, endTime: form.endTime } : {}),
       };
       await onAdd(payload);
       setForm({ date: '', startTime: '', endTime: '', reason: '', isPartial: false });
@@ -243,13 +229,13 @@ function AddBlockedDateForm({ onAdd }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-lg border border-dashed border-border bg-surface p-4"
+      className="rounded-xl border border-dashed border-border-strong bg-surface p-5"
     >
       <p className="mb-3 text-sm font-medium text-ink">Block a date or period</p>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <label htmlFor="block-date" className="mb-1 block text-xs font-medium text-muted">
+          <label htmlFor="block-date" className="mb-1.5 block text-xs font-medium text-ink">
             Date
           </label>
           <input
@@ -259,42 +245,41 @@ function AddBlockedDateForm({ onAdd }) {
             value={form.date}
             onChange={(e) => handleChange('date', e.target.value)}
             required
-            className="w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+            className="h-9 w-full rounded-lg border border-border-strong bg-card px-3 font-mono text-sm tabular-nums text-ink focus:border-brand focus:outline-none"
           />
         </div>
 
         <div>
-          <label htmlFor="block-reason" className="mb-1 block text-xs font-medium text-muted">
+          <label htmlFor="block-reason" className="mb-1.5 block text-xs font-medium text-ink">
             Reason (optional)
           </label>
           <input
             id="block-reason"
             type="text"
-            placeholder="Holiday, personal, etc."
+            placeholder="Holiday or personal leave"
             value={form.reason}
             onChange={(e) => handleChange('reason', e.target.value)}
             maxLength={200}
-            className="w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+            className="h-9 w-full rounded-lg border border-border-strong bg-card px-3 text-sm text-ink placeholder:text-muted focus:border-brand focus:outline-none"
           />
         </div>
       </div>
 
-      {/* Partial day toggle */}
-      <label className="mt-3 flex cursor-pointer select-none items-center gap-2 text-sm text-muted">
+      <label className="mt-3 flex cursor-pointer select-none items-center gap-2 text-sm text-ink-secondary">
         <input
           id="partial-toggle"
           type="checkbox"
           checked={form.isPartial}
           onChange={(e) => handleChange('isPartial', e.target.checked)}
-          className="rounded border-border accent-brand"
+          className="h-4 w-4 rounded border-border-strong accent-brand"
         />
-        Block only a time range (partial day)
+        <span>Block only a time range (partial day)</span>
       </label>
 
       {form.isPartial && (
         <div className="mt-3 grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor="block-start" className="mb-1 block text-xs font-medium text-muted">
+            <label htmlFor="block-start" className="mb-1.5 block text-xs font-medium text-ink">
               Start time
             </label>
             <input
@@ -302,11 +287,11 @@ function AddBlockedDateForm({ onAdd }) {
               type="time"
               value={form.startTime}
               onChange={(e) => handleChange('startTime', e.target.value)}
-              className="w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+              className="h-9 w-full rounded-lg border border-border-strong bg-card px-3 font-mono text-sm tabular-nums text-ink focus:border-brand focus:outline-none"
             />
           </div>
           <div>
-            <label htmlFor="block-end" className="mb-1 block text-xs font-medium text-muted">
+            <label htmlFor="block-end" className="mb-1.5 block text-xs font-medium text-ink">
               End time
             </label>
             <input
@@ -314,15 +299,15 @@ function AddBlockedDateForm({ onAdd }) {
               type="time"
               value={form.endTime}
               onChange={(e) => handleChange('endTime', e.target.value)}
-              className="w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+              className="h-9 w-full rounded-lg border border-border-strong bg-card px-3 font-mono text-sm tabular-nums text-ink focus:border-brand focus:outline-none"
             />
           </div>
         </div>
       )}
 
       {error && (
-        <p className="mt-2 flex items-center gap-1.5 text-xs text-red-600">
-          <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden />
+        <p className="mt-2 flex items-center gap-1.5 text-xs text-red-700">
+          <AlertCircle className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
           {error}
         </p>
       )}
@@ -330,19 +315,26 @@ function AddBlockedDateForm({ onAdd }) {
       <button
         type="submit"
         disabled={saving}
-        className="mt-4 inline-flex items-center gap-2 rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-60"
+        className="mt-4 inline-flex h-9 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-medium text-[#fdfbf7] hover:bg-brand-dark disabled:opacity-60 transition-colors duration-150"
       >
-        <Plus className="h-4 w-4" aria-hidden />
-        {saving ? 'Adding…' : 'Add blocked date'}
+        <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+        <span>{saving ? 'Adding…' : 'Add blocked date'}</span>
       </button>
     </form>
   );
 }
 
-// ── Main Page ─────────────────────────────────────────────────────────────────
-
 export default function ProviderAvailabilityPage() {
-  const [schedule, setSchedule] = useState(DAYS.map((d) => ({ ...d, day: d.key, enabled: false, startTime: DEFAULT_START, endTime: DEFAULT_END, id: null })));
+  const [schedule, setSchedule] = useState(
+    DAYS.map((d) => ({
+      ...d,
+      day: d.key,
+      enabled: false,
+      startTime: DEFAULT_START,
+      endTime: DEFAULT_END,
+      id: null,
+    }))
+  );
   const [blockedDates, setBlockedDates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -360,7 +352,6 @@ export default function ProviderAvailabilityPage() {
         setBlockedDates(res.data.blockedDates || []);
       })
       .catch(() => {
-        // New provider — empty schedule is fine
         setSchedule(buildDefaultSchedule([]));
       })
       .finally(() => setLoading(false));
@@ -373,7 +364,6 @@ export default function ProviderAvailabilityPage() {
   }
 
   async function handleSaveSchedule() {
-    // Validate
     const invalid = schedule.some(
       (row) => row.enabled && !isValidTimeRange(row.startTime, row.endTime)
     );
@@ -400,7 +390,7 @@ export default function ProviderAvailabilityPage() {
     try {
       const res = await setMyAvailability(windows);
       setSchedule(buildDefaultSchedule(res.data));
-      showToast('Weekly schedule saved successfully.');
+      showToast('Weekly schedule saved.');
     } catch (err) {
       showToast(err.response?.data?.message || 'Failed to save schedule.', 'error');
     } finally {
@@ -437,12 +427,11 @@ export default function ProviderAvailabilityPage() {
   const enabledCount = schedule.filter((r) => r.enabled).length;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-10 px-4 py-8">
-      {/* Header */}
+    <div className="max-w-3xl space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">Availability</h1>
+        <h1 className="text-2xl sm:text-3xl font-medium text-ink">Availability</h1>
         <p className="mt-1 text-sm text-muted">
-          Set your weekly working hours and block specific dates when you are unavailable.
+          Set weekly working hours and block specific dates when unavailable.
         </p>
       </div>
 
@@ -450,10 +439,10 @@ export default function ProviderAvailabilityPage() {
       <section>
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Clock className="h-4 w-4 text-muted" aria-hidden />
-            <h2 className="text-base font-semibold text-ink">Weekly schedule</h2>
+            <Clock className="h-4 w-4 text-muted" strokeWidth={1.5} aria-hidden />
+            <h2 className="text-base font-medium text-ink">Weekly schedule</h2>
           </div>
-          <span className="text-xs text-muted">
+          <span className="font-mono text-xs tabular-nums text-muted">
             {enabledCount} day{enabledCount !== 1 ? 's' : ''} active
           </span>
         </div>
@@ -464,29 +453,29 @@ export default function ProviderAvailabilityPage() {
           ))}
         </div>
 
-        <div className="mt-5 flex items-center justify-between">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-muted">
-            Customers will see these hours when viewing your profile.
+            Customers see these hours when choosing a slot on your profile.
           </p>
           <button
             id="save-schedule-btn"
             type="button"
             onClick={handleSaveSchedule}
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-md bg-brand px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-60"
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand px-5 text-sm font-medium text-[#fdfbf7] hover:bg-brand-dark disabled:opacity-60 transition-colors duration-150"
           >
             {saving ? (
               <>
                 <span
-                  className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent"
+                  className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#fdfbf7] border-t-transparent"
                   aria-hidden
                 />
-                Saving…
+                <span>Saving…</span>
               </>
             ) : (
               <>
-                <Check className="h-4 w-4" aria-hidden />
-                Save schedule
+                <Check className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+                <span>Save schedule</span>
               </>
             )}
           </button>
@@ -497,37 +486,29 @@ export default function ProviderAvailabilityPage() {
 
       {/* Blocked dates */}
       <section>
-        <div className="mb-4 flex items-center gap-2">
-          <CalendarOff className="h-4 w-4 text-muted" aria-hidden />
-          <h2 className="text-base font-semibold text-ink">Blocked dates</h2>
+        <div className="mb-3 flex items-center gap-2">
+          <CalendarOff className="h-4 w-4 text-muted" strokeWidth={1.5} aria-hidden />
+          <h2 className="text-base font-medium text-ink">Blocked dates</h2>
         </div>
-        <p className="mb-4 text-sm text-muted">
-          Block specific dates or time periods when you are unavailable — holidays, personal
-          time, or maintenance windows. These override your weekly schedule.
+        <p className="mb-4 text-sm text-ink-secondary">
+          Block holidays, personal leave, or partial time ranges to override your weekly schedule.
         </p>
 
-        {/* Existing blocked dates */}
         {blockedDates.length > 0 ? (
           <div className="mb-5 space-y-2">
             {blockedDates.map((item) => (
-              <BlockedDateRow
-                key={item.id}
-                item={item}
-                onRemove={handleRemoveBlockedDate}
-              />
+              <BlockedDateRow key={item.id} item={item} onRemove={handleRemoveBlockedDate} />
             ))}
           </div>
         ) : (
-          <p className="mb-5 rounded-lg border border-dashed border-border bg-surface px-4 py-6 text-center text-sm text-muted">
-            No blocked dates. When you add them, they will appear here.
+          <p className="mb-5 rounded-xl border border-dashed border-border-strong bg-surface px-4 py-6 text-center text-sm text-muted">
+            No blocked dates scheduled
           </p>
         )}
 
-        {/* Add form */}
         <AddBlockedDateForm onAdd={handleAddBlockedDate} />
       </section>
 
-      {/* Toast */}
       {toast && (
         <Toast
           key={toast.key}
